@@ -102,7 +102,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
-            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v4</span>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v5</span>
             <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">خزنة الضمانات والأقساط</p>
@@ -198,7 +198,7 @@
     const FREE_ITEMS_LIMIT = 10;
     // Public Supabase Edge Function URL (safe to put here — GEMINI_API_KEY stays secret on Supabase!)
     // Example: 'https://YOUR_PROJECT_REF.supabase.co/functions/v1/extract-receipt'
-    const DEFAULT_AI_PROXY_URL = 'https://popppbfhjsoscukebpxo.supabase.co/functions/v1/swift-api';
+    const DEFAULT_AI_PROXY_URL = '';
 
     // Active Gemini Flash vision models tried in order when using a personal key
     const GEMINI_FALLBACK_MODELS = [
@@ -428,7 +428,37 @@
         no_notes: 'لا توجد ملاحظات مسجلة.',
         warranty_label_short: 'ضمان',
         invoice_label_short: 'فاتورة',
-        no_date: 'غير محدد'
+        no_date: 'غير محدد',
+        field_payment_method: 'طريقة الدفع',
+        pay_cash: 'كاش',
+        pay_installment: 'قسط / تقسيط',
+        subtab_item: 'بيانات الفاتورة / الضمان',
+        subtab_inst: 'بيانات القسط',
+        subtab_inst_detected: 'مكتشف قسط',
+        ai_detected_warranty: 'شهادة ضمان',
+        ai_detected_receipt: 'فاتورة شراء',
+        ai_detected_document: 'مستند',
+        ai_detected_cash: 'كاش',
+        ai_detected_installment: 'تقسيط',
+        ai_warranty_found: 'مدة الضمان المستخرجة:',
+        ai_warranty_not_stated: 'مدة الضمان غير مذكورة بالفاتورة — حدّدها يدوياً',
+        ai_inst_banner_title: 'تم رصد فاتورة بنظام التقسيط!',
+        ai_inst_banner_desc: 'فتحنا لك تابة "بيانات القسط" بجانب البيانات الأساسية لملئها وحفظهم سوا.',
+        ai_inst_banner_cta: 'املأ بيانات القسط',
+        next_to_inst_btn: 'التالي: بيانات القسط',
+        back_to_item_btn: 'رجوع للبيانات الأساسية',
+        save_both_btn: 'حفظ الضمان والقسط معاً',
+        toast_saved_both: 'تم حفظ الضمان وربط القسط بنجاح ✓',
+        toast_updated_both: 'تم تحديث الضمان والقسط بنجاح ✓',
+        fill_inst_required_toast: 'كمّل قيمة القسط وعدد الأقساط في تابة "بيانات القسط"',
+        fill_item_title_toast: 'اكتب اسم المنتج في تابة البيانات الأساسية أولاً',
+        ai_simulate_warranty_btn: 'فاتورة ضمان (كاش)',
+        ai_simulate_inst_btn: 'فاتورة تقسيط (قسط)',
+        ai_simulate_label: 'أو جرّب مسح نموذج تجريبي:',
+        inst_auto_calc_hint: 'قيمة تقديرية (السعر ÷ عدد الأقساط) — يمكنك تعديلها',
+        ai_photo_slot_hint_warranty: 'صُنف المستند كشهادة ضمان وأُرفقت الصورة في خانة الضمان تلقائياً.',
+        ai_photo_slot_hint_receipt: 'صُنف المستند كفاتورة شراء وأُرفقت الصورة في خانة الفاتورة تلقائياً.',
+        inst_linked_edit_note: 'القسط ده مربوط بالمنتج في الخزنة وسيتم تحديثه تلقائياً.'
       },
       en: {
         brand: 'Damanak',
@@ -640,7 +670,37 @@
         no_notes: 'No notes saved.',
         warranty_label_short: 'Warranty',
         invoice_label_short: 'Invoice',
-        no_date: 'Not set'
+        no_date: 'Not set',
+        field_payment_method: 'Payment Method',
+        pay_cash: 'Cash',
+        pay_installment: 'Installment',
+        subtab_item: 'Item / Receipt',
+        subtab_inst: 'Installment Plan',
+        subtab_inst_detected: 'Detected',
+        ai_detected_warranty: 'Warranty Certificate',
+        ai_detected_receipt: 'Purchase Invoice',
+        ai_detected_document: 'Document',
+        ai_detected_cash: 'Cash',
+        ai_detected_installment: 'Installment',
+        ai_warranty_found: 'Extracted warranty:',
+        ai_warranty_not_stated: 'No warranty duration found — select manually',
+        ai_inst_banner_title: 'Installment purchase detected!',
+        ai_inst_banner_desc: 'An "Installment Plan" tab opened beside item details so you can save both together.',
+        ai_inst_banner_cta: 'Fill installment plan',
+        next_to_inst_btn: 'Next: Installment Plan',
+        back_to_item_btn: 'Back to Item Details',
+        save_both_btn: 'Save Item & Installment',
+        toast_saved_both: 'Item & linked installment saved ✓',
+        toast_updated_both: 'Item & linked installment updated ✓',
+        fill_inst_required_toast: 'Please fill installment amount & count in the Installment tab',
+        fill_item_title_toast: 'Please enter the product title in Item Details first',
+        ai_simulate_warranty_btn: 'Demo Warranty (Cash)',
+        ai_simulate_inst_btn: 'Demo Receipt (Installment)',
+        ai_simulate_label: 'Or try a demo scan:',
+        inst_auto_calc_hint: 'Estimated (price ÷ total count) — editable',
+        ai_photo_slot_hint_warranty: 'Detected as warranty certificate — attached to the Warranty slot.',
+        ai_photo_slot_hint_receipt: 'Detected as purchase invoice — attached to the Invoice slot.',
+        inst_linked_edit_note: 'This installment is linked to the vault item and updates together.'
       }
     };
 
@@ -1095,6 +1155,10 @@
     let tempPrefill = null;
     let tempWarrantyDataUrl = null;
     let tempInvoiceDataUrl = null;
+    let tempPaymentMethod = 'cash';
+    let tempReviewSubTab = 'item'; // 'item' | 'inst'
+    let tempInstallmentDraft = null;
+    let tempAiMeta = null; // { item_type, payment_method, warranty_months, warranty_explicit }
     let deferredInstallPrompt = null;
     let pwaBannerDismissed = false;
     let lightboxState = {
@@ -2146,6 +2210,10 @@
       tempPrefill = null;
       tempWarrantyDataUrl = null;
       tempInvoiceDataUrl = null;
+      tempPaymentMethod = 'cash';
+      tempReviewSubTab = 'item';
+      tempInstallmentDraft = null;
+      tempAiMeta = null;
     }
 
     function confirmDeleteItem(kind, id) {
@@ -2401,6 +2469,10 @@
       tempPrefill = null;
       tempWarrantyDataUrl = null;
       tempInvoiceDataUrl = null;
+      tempPaymentMethod = 'cash';
+      tempReviewSubTab = 'item';
+      tempInstallmentDraft = null;
+      tempAiMeta = null;
       modalMode = ['ai', 'manual', 'installment'].includes(mode) ? mode : 'ai';
 
       openModalShell(`
@@ -2426,6 +2498,16 @@
       tempPrefill = { ...item };
       tempWarrantyDataUrl = item.image_data || null;
       tempInvoiceDataUrl = item.invoice_image_data || null;
+      tempAiMeta = null;
+      tempReviewSubTab = 'item';
+      const linked = state.installments.find(i => i.vault_item_id === item.id);
+      if (linked) {
+        tempPaymentMethod = 'installment';
+        tempInstallmentDraft = { ...linked, _linkedId: linked.id, _autoAmount: false };
+      } else {
+        tempPaymentMethod = 'cash';
+        tempInstallmentDraft = null;
+      }
       modalMode = 'manual';
 
       openModalShell(`
@@ -2449,6 +2531,10 @@
       editingInstallmentId = inst.id;
       editingVaultId = null;
       tempPrefill = { ...inst };
+      tempPaymentMethod = 'cash';
+      tempReviewSubTab = 'item';
+      tempInstallmentDraft = null;
+      tempAiMeta = null;
       modalMode = 'installment';
 
       openModalShell(`
@@ -2566,51 +2652,354 @@
             <span>${t('ai_analyzing')}</span>
           </div>
 
-          <button type="button" onclick="simulateDemoAiScan()" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-colors">
-            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
-            ${t('ai_simulate_btn')}
-          </button>
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-bold text-slate-400 text-center">${t('ai_simulate_label')}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="simulateDemoAiScan('warranty_cash')" class="py-2.5 px-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/30 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors border border-slate-200/70 dark:border-slate-700">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0"></i>
+                <span class="truncate">${t('ai_simulate_warranty_btn')}</span>
+              </button>
+              <button type="button" onclick="simulateDemoAiScan('receipt_installment')" class="py-2.5 px-2 rounded-2xl bg-amber-50 dark:bg-amber-900/25 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-[11px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center justify-center gap-1.5 transition-colors border border-amber-200/80 dark:border-amber-800/70">
+                <i data-lucide="credit-card" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0"></i>
+                <span class="truncate">${t('ai_simulate_inst_btn')}</span>
+              </button>
+            </div>
+          </div>
         </div>
       `;
     }
 
-    function simulateDemoAiScan() {
+    function initInstallmentDraftFromPrefill(extractedDetails = null) {
+      const p = tempPrefill || {};
+      const det = extractedDetails || {};
+      const totalCount = Math.max(1, parseInt(det.total_count, 10) || 12);
+      const frequency = ['weekly', 'monthly', 'quarterly', 'yearly'].includes(det.frequency) ? det.frequency : 'monthly';
+      const purchaseDate = /^\d{4}-\d{2}-\d{2}$/.test(p.purchase_date || '') ? p.purchase_date : TODAY_STR;
+      const nextDueDate = /^\d{4}-\d{2}-\d{2}$/.test(det.next_due_date || '')
+        ? det.next_due_date
+        : advanceDateByFrequency(purchaseDate, frequency);
+      const rawAmount = typeof det.installment_amount === 'string'
+        ? parseFloat(det.installment_amount.replace(/[^\d.]/g, '')) || 0
+        : Number(det.installment_amount || 0);
+      const totalPrice = Number(p.price || 0);
+      const autoAmount = rawAmount <= 0 && totalPrice > 0;
+      const instAmount = rawAmount > 0
+        ? rawAmount
+        : autoAmount
+          ? Math.round((totalPrice / totalCount) * 100) / 100
+          : '';
+      const defaultTitle = p.title
+        ? (state.lang === 'ar' ? `قسط ${p.title}` : `${p.title} Installment`)
+        : '';
+
+      tempInstallmentDraft = {
+        _linkedId: tempInstallmentDraft?._linkedId || '',
+        _autoAmount: autoAmount,
+        title: det.title || defaultTitle,
+        provider_name: det.provider_name || '',
+        installment_amount: instAmount,
+        currency: p.currency || 'EGP',
+        total_count: totalCount,
+        paid_count: Math.max(0, Math.min(totalCount, parseInt(det.paid_count, 10) || 0)),
+        frequency,
+        next_due_date: nextDueDate,
+        notes: ''
+      };
+    }
+
+    function simulateDemoAiScan(scenario = 'warranty_cash') {
+      tempWarrantyDataUrl = null;
+      tempInvoiceDataUrl = null;
+      tempInstallmentDraft = null;
+      tempReviewSubTab = 'item';
+
+      if (scenario === 'receipt_installment') {
+        const demo = {
+          item_type: 'receipt',
+          payment_method: 'installment',
+          title: 'تلفزيون سمارت 55 بوصة 4K',
+          merchant_name: 'بي تك (B.TECH)',
+          category: 'electronics',
+          purchase_date: TODAY_STR,
+          price: 24000,
+          currency: 'EGP',
+          warranty_months: 0,
+          warranty_explicit: false,
+          notes: 'فاتورة بيع بالتقسيط عبر فاليو - 12 شهر بدون مقدم'
+        };
+        tempPrefill = demo;
+        tempPaymentMethod = 'installment';
+        tempAiMeta = {
+          item_type: 'receipt',
+          payment_method: 'installment',
+          warranty_months: 0,
+          warranty_explicit: false
+        };
+        initInstallmentDraftFromPrefill({
+          provider_name: 'فاليو (valU)',
+          installment_amount: 2250,
+          total_count: 12,
+          paid_count: 0,
+          frequency: 'monthly',
+          next_due_date: advanceDateByFrequency(TODAY_STR, 'monthly')
+        });
+        tempInvoiceDataUrl = generateSampleReceiptImage({
+          store: 'بي تك - B.TECH',
+          title: 'Smart TV 55" 4K (valU)',
+          price: '24,000 EGP',
+          date: TODAY_STR,
+          warranty: 'Check Warranty Card',
+          serial: 'INST-12M-882',
+          accent: '#b45309',
+          docType: 'invoice'
+        });
+        modalMode = 'manual';
+        renderAddModalContent();
+        showToast(state.lang === 'ar' ? 'تم رصد فاتورة شراء بالتقسيط — راجع تابة بيانات القسط 💳' : 'Detected installment invoice — review Installment tab 💳', 'teal');
+        return;
+      }
+
       const demo = {
+        item_type: 'warranty',
+        payment_method: 'cash',
         title: 'ميكروويف شارب ديجيتال 34 لتر',
         merchant_name: 'العربي جروب (Elaraby)',
         category: 'appliances',
-        item_type: 'warranty',
         purchase_date: TODAY_STR,
         price: 7850,
         currency: 'EGP',
         warranty_months: 24,
-        warranty_end_date: addMonths(TODAY_STR, 24),
-        notes: 'فاتورة تجريبية ممسوحة بالذكاء الاصطناعي - سيريال SH-34L-9021'
+        warranty_explicit: true,
+        notes: 'شهادة ضمان معتمدة لمدة سنتين - سيريال SH-34L-9021'
       };
       tempPrefill = demo;
-      tempInvoiceDataUrl = generateSampleReceiptImage({
+      tempPaymentMethod = 'cash';
+      tempAiMeta = {
+        item_type: 'warranty',
+        payment_method: 'cash',
+        warranty_months: 24,
+        warranty_explicit: true
+      };
+      tempWarrantyDataUrl = generateSampleReceiptImage({
         store: 'Elaraby Group - العربي',
-        title: demo.title,
+        title: 'Microwave 34L Digital',
         price: '7,850 ج.م',
         date: TODAY_STR,
-        warranty: '24 شهر',
-        serial: '9021',
-        accent: '#0f172a',
-        docType: 'invoice'
+        warranty: '24 شهر (سنتين)',
+        serial: 'SH-34L-9021',
+        accent: '#0d9488',
+        docType: 'warranty'
       });
       modalMode = 'manual';
       renderAddModalContent();
-      showToast(state.lang === 'ar' ? 'تم استخراج بيانات الفاتورة التجريبية ✨' : 'Demo receipt extracted ✨', 'teal');
+      showToast(state.lang === 'ar' ? 'تم رصد شهادة ضمان (24 شهر) • كاش ✨' : 'Detected warranty certificate (24 mo) • Cash ✨', 'teal');
+    }
+
+    function renderAiDetectionBanner() {
+      if (!tempAiMeta) return '';
+      const isWarranty = tempAiMeta.item_type === 'warranty';
+      const isInst = tempAiMeta.payment_method === 'installment';
+      const docBadgeClass = isWarranty
+        ? 'bg-teal-600 text-white'
+        : 'bg-amber-600 text-white';
+      const docLabel = tempAiMeta.item_type === 'warranty'
+        ? t('ai_detected_warranty')
+        : tempAiMeta.item_type === 'document'
+          ? t('ai_detected_document')
+          : t('ai_detected_receipt');
+      const payBadgeClass = isInst
+        ? 'bg-orange-500 text-white'
+        : 'bg-emerald-600 text-white';
+
+      return `
+        <div class="rounded-2xl p-3 border ${isInst ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800/80' : 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-200 dark:border-teal-800/70'} space-y-2 mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 ${docBadgeClass}">
+              <i data-lucide="${isWarranty ? 'shield-check' : 'receipt'}" class="w-3 h-3"></i>
+              <span>${docLabel}</span>
+            </span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 ${payBadgeClass}">
+              <i data-lucide="${isInst ? 'credit-card' : 'banknote'}" class="w-3 h-3"></i>
+              <span>${isInst ? t('ai_detected_installment') : t('ai_detected_cash')}</span>
+            </span>
+          </div>
+
+          ${tempReviewSubTab === 'item' ? `
+            <div class="text-[11px] font-bold ${tempAiMeta.warranty_explicit ? 'text-teal-800 dark:text-teal-200' : 'text-amber-800 dark:text-amber-300'} leading-snug">
+              ${tempAiMeta.warranty_explicit && Number(tempAiMeta.warranty_months) > 0
+                ? `${t('ai_warranty_found')} <span class="underline">${tempAiMeta.warranty_months} ${t('months_short')}</span>`
+                : t('ai_warranty_not_stated')}
+            </div>
+            <div class="text-[10px] text-slate-600 dark:text-slate-400">
+              ${isWarranty ? t('ai_photo_slot_hint_warranty') : t('ai_photo_slot_hint_receipt')}
+            </div>
+            ${isInst && tempPaymentMethod === 'installment' ? `
+              <button type="button" onclick="switchReviewSubTab('inst')" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold flex items-center justify-between gap-2 transition-colors">
+                <span class="truncate">${t('ai_inst_banner_title')} ${t('ai_inst_banner_cta')}</span>
+                <i data-lucide="${state.lang === 'ar' ? 'arrow-left' : 'arrow-right'}" class="w-3.5 h-3.5 shrink-0"></i>
+              </button>
+            ` : ''}
+          ` : `
+            <div class="text-[10px] font-bold text-amber-800 dark:text-amber-300 leading-snug">
+              ${t('ai_inst_banner_desc')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderInlineInstallmentSubForm() {
+      const p = tempPrefill || {};
+      if (!tempInstallmentDraft) initInstallmentDraftFromPrefill();
+      const d = tempInstallmentDraft;
+
+      return `
+        <div class="space-y-3">
+          ${d._linkedId ? `
+            <div class="px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-[11px] font-bold text-teal-700 dark:text-teal-300 flex items-center gap-1.5">
+              <i data-lucide="link-2" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>${t('inst_linked_edit_note')}</span>
+            </div>
+          ` : ''}
+
+          <div>
+            <label class="block font-bold mb-1">${t('field_title')}</label>
+            <input name="inst_title" value="${escapeHTML(d.title || (p.title ? (state.lang === 'ar' ? `قسط ${p.title}` : `${p.title} Installment`) : ''))}" placeholder="مثال: قسط التلفزيون" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">${t('field_provider')}</label>
+              <input name="inst_provider_name" value="${escapeHTML(d.provider_name || '')}" placeholder="فاليو / CIB / سهولة" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_inst_amount')} *</label>
+              <input id="inp-inline-inst-amount" name="inst_amount" type="number" step="0.01" min="0.01" value="${d.installment_amount !== undefined && d.installment_amount !== '' ? d.installment_amount : ''}" oninput="if(tempInstallmentDraft){ tempInstallmentDraft._autoAmount = false; tempInstallmentDraft.installment_amount = this.value; }" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-amber-300 dark:border-amber-700 outline-none font-extrabold text-amber-700 dark:text-amber-300 focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          ${d._autoAmount ? `
+            <div class="text-[10px] font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1 -mt-1.5">
+              <i data-lucide="info" class="w-3 h-3 shrink-0"></i>
+              <span>${t('inst_auto_calc_hint')}</span>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">${t('field_total_count')} *</label>
+              <input id="inp-inline-inst-total" name="inst_total_count" type="number" min="1" value="${d.total_count !== undefined ? d.total_count : 12}" oninput="recalcAutoInstallmentIfNeeded(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_paid_count')}</label>
+              <input name="inst_paid_count" type="number" min="0" value="${d.paid_count !== undefined ? d.paid_count : 0}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">${t('field_frequency')}</label>
+              <select name="inst_frequency" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                ${['monthly','weekly','quarterly','yearly'].map(f => `<option value="${f}" ${(d.frequency || 'monthly') === f ? 'selected' : ''}>${t('freq_'+f)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_next_due')}</label>
+              <input name="inst_next_due_date" type="date" value="${d.next_due_date || advanceDateByFrequency(p.purchase_date || TODAY_STR, 'monthly')}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">${t('field_notes')}</label>
+            <textarea name="inst_notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">${escapeHTML(d.notes || '')}</textarea>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="switchReviewSubTab('item')" class="px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold flex items-center gap-1 shrink-0">
+              <i data-lucide="${state.lang === 'ar' ? 'arrow-right' : 'arrow-left'}" class="w-4 h-4"></i>
+              <span>${t('back_to_item_btn')}</span>
+            </button>
+            <button type="submit" class="flex-1 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold shadow-md shadow-teal-600/20">
+              ${editingVaultId ? t('save_changes_btn') : t('save_both_btn')}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function recalcAutoInstallmentIfNeeded(newTotalRaw) {
+      if (!tempInstallmentDraft || !tempInstallmentDraft._autoAmount) return;
+      const totalCount = Math.max(1, parseInt(newTotalRaw, 10) || 12);
+      const totalPrice = Number(tempPrefill?.price || 0);
+      if (totalPrice <= 0) return;
+      const est = Math.round((totalPrice / totalCount) * 100) / 100;
+      tempInstallmentDraft.total_count = totalCount;
+      tempInstallmentDraft.installment_amount = est;
+      const amtInput = document.getElementById('inp-inline-inst-amount');
+      if (amtInput) amtInput.value = est;
+    }
+
+    function setPaymentMethod(method) {
+      const form = document.getElementById('vault-review-form');
+      captureCurrentReviewTabDraft(form);
+      tempPaymentMethod = method === 'installment' ? 'installment' : 'cash';
+      if (tempPaymentMethod === 'installment') {
+        if (!tempInstallmentDraft) initInstallmentDraftFromPrefill();
+      } else {
+        tempReviewSubTab = 'item';
+      }
+      renderAddModalContent();
+    }
+
+    function switchReviewSubTab(subTab) {
+      const form = document.getElementById('vault-review-form');
+      captureCurrentReviewTabDraft(form);
+      tempReviewSubTab = subTab === 'inst' ? 'inst' : 'item';
+      if (tempReviewSubTab === 'inst') {
+        if (!tempInstallmentDraft) {
+          initInstallmentDraftFromPrefill();
+        } else {
+          if (!tempInstallmentDraft.title && tempPrefill?.title) {
+            tempInstallmentDraft.title = state.lang === 'ar' ? `قسط ${tempPrefill.title}` : `${tempPrefill.title} Installment`;
+          }
+          if (tempInstallmentDraft._autoAmount && Number(tempPrefill?.price) > 0) {
+            const total = Math.max(1, Number(tempInstallmentDraft.total_count || 12));
+            tempInstallmentDraft.installment_amount = Math.round((Number(tempPrefill.price) / total) * 100) / 100;
+          }
+        }
+      }
+      renderAddModalContent();
     }
 
     function renderManualVaultForm() {
       const p = tempPrefill || {};
       const purchaseDate = p.purchase_date || TODAY_STR;
-      const warrantyMonths = p.warranty_months !== undefined ? p.warranty_months : 12;
-      const endDate = p.warranty_end_date || addMonths(purchaseDate, warrantyMonths);
+      const warrantyMonths = p.warranty_months !== undefined ? Number(p.warranty_months) : 12;
+      const endDate = p.warranty_end_date !== undefined
+        ? p.warranty_end_date
+        : (warrantyMonths > 0 ? addMonths(purchaseDate, warrantyMonths) : '');
+      const isInstallment = tempPaymentMethod === 'installment';
 
       return `
-        <form onsubmit="submitManualVault(event)" class="space-y-3 text-xs">
+        ${renderAiDetectionBanner()}
+
+        ${isInstallment ? `
+          <!-- Side-by-side tabs when payment method is Installment -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3.5 border border-slate-200/80 dark:border-slate-700/70">
+            <button type="button" onclick="switchReviewSubTab('item')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition-all flex items-center justify-center gap-1 ${tempReviewSubTab === 'item' ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'}">
+              <i data-lucide="shield" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">${t('subtab_item')}</span>
+            </button>
+            <button type="button" onclick="switchReviewSubTab('inst')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition-all flex items-center justify-center gap-1 relative ${tempReviewSubTab === 'inst' ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-900/20'}">
+              <i data-lucide="credit-card" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">${t('subtab_inst')}</span>
+              ${tempAiMeta?.payment_method === 'installment' && tempReviewSubTab !== 'inst' ? `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>` : ''}
+            </button>
+          </div>
+        ` : ''}
+
+        <form id="vault-review-form" onsubmit="submitManualVault(event)" class="space-y-3 text-xs">
+          ${isInstallment && tempReviewSubTab === 'inst' ? renderInlineInstallmentSubForm() : `
           <!-- Dual Photo Uploaders: Warranty Certificate & Purchase Invoice -->
           <div class="grid grid-cols-2 gap-2.5">
             <!-- Slot 1: Warranty Certificate -->
@@ -2736,9 +3125,9 @@
 
           <!-- Quick Warranty Duration Pills -->
           <div class="flex items-center gap-1.5 flex-wrap">
-            ${[6, 12, 24, 36, 60].map(m => `
+            ${[0, 6, 12, 24, 36, 60].map(m => `
               <button type="button" onclick="document.getElementById('inp-warranty-months').value=${m}; updateEndDatePreview();" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-100 dark:hover:bg-teal-900/40 text-[11px] font-bold">
-                ${m} ${t('months_short')}
+                ${m === 0 ? '0' : `${m} ${t('months_short')}`}
               </button>
             `).join('')}
           </div>
@@ -2748,20 +3137,48 @@
             <input id="inp-warranty-end-date" name="warranty_end_date" type="date" value="${endDate}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none font-bold text-teal-700 dark:text-teal-300" />
           </div>
 
+          <!-- Payment Method Switch: Cash vs Installment -->
+          <div class="space-y-1.5 pt-0.5">
+            <label class="block font-bold">${t('field_payment_method')}</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setPaymentMethod('cash')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 ${!isInstallment ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">
+                <i data-lucide="banknote" class="w-4 h-4"></i>
+                <span>${t('pay_cash')}</span>
+              </button>
+              <button type="button" onclick="setPaymentMethod('installment')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 ${isInstallment ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                <span>${t('pay_installment')}</span>
+              </button>
+            </div>
+          </div>
+
           <div>
             <label class="block font-bold mb-1">${t('field_notes')}</label>
             <textarea name="notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">${escapeHTML(p.notes || '')}</textarea>
           </div>
 
-          <button type="submit" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold shadow-md shadow-teal-600/20">
-            ${editingVaultId ? t('save_changes_btn') : t('save_btn')}
-          </button>
+          ${isInstallment ? `
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              <button type="button" onclick="switchReviewSubTab('inst')" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20">
+                <span>${t('next_to_inst_btn')}</span>
+                <i data-lucide="${state.lang === 'ar' ? 'arrow-left' : 'arrow-right'}" class="w-4 h-4"></i>
+              </button>
+              <button type="submit" class="w-full py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-[11px]">
+                ${editingVaultId ? t('save_changes_btn') : t('save_both_btn')}
+              </button>
+            </div>
+          ` : `
+            <button type="submit" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold shadow-md shadow-teal-600/20">
+              ${editingVaultId ? t('save_changes_btn') : t('save_btn')}
+            </button>
+          `}
+          `}
         </form>
       `;
     }
 
     function captureVaultFormDraft(form) {
-      if (!form) return;
+      if (!form || !form.elements['title']) return;
       const fd = new FormData(form);
       tempPrefill = {
         ...tempPrefill,
@@ -2778,6 +3195,33 @@
       };
     }
 
+    function captureInstallmentDraft(form) {
+      if (!form || !form.elements['inst_amount']) return;
+      const fd = new FormData(form);
+      const total = Math.max(1, Number(fd.get('inst_total_count') || 12));
+      const paid = Math.max(0, Math.min(total, Number(fd.get('inst_paid_count') || 0)));
+      tempInstallmentDraft = {
+        ...tempInstallmentDraft,
+        title: String(fd.get('inst_title') || '').trim(),
+        provider_name: String(fd.get('inst_provider_name') || '').trim(),
+        installment_amount: fd.get('inst_amount'),
+        total_count: total,
+        paid_count: paid,
+        frequency: fd.get('inst_frequency') || 'monthly',
+        next_due_date: fd.get('inst_next_due_date') || advanceDateByFrequency(tempPrefill?.purchase_date || TODAY_STR, 'monthly'),
+        notes: String(fd.get('inst_notes') || '').trim()
+      };
+    }
+
+    function captureCurrentReviewTabDraft(form) {
+      if (!form) return;
+      if (tempPaymentMethod === 'installment' && tempReviewSubTab === 'inst') {
+        captureInstallmentDraft(form);
+      } else {
+        captureVaultFormDraft(form);
+      }
+    }
+
     async function handleManualPhotoChange(event, slot = 'warranty') {
       const file = event.target.files?.[0];
       event.target.value = '';
@@ -2787,7 +3231,7 @@
         return;
       }
       try {
-        captureVaultFormDraft(event.target.closest('form'));
+        captureCurrentReviewTabDraft(event.target.closest('form'));
         const { dataUrl } = await compressImageToBase64(file, 900, 0.72);
         if (slot === 'invoice') tempInvoiceDataUrl = dataUrl;
         else tempWarrantyDataUrl = dataUrl;
@@ -2798,7 +3242,7 @@
     }
 
     function removeManualPhoto(slot = 'warranty') {
-      captureVaultFormDraft(document.querySelector('#add-modal-body form'));
+      captureCurrentReviewTabDraft(document.querySelector('#add-modal-body form'));
       if (slot === 'invoice') tempInvoiceDataUrl = null;
       else tempWarrantyDataUrl = null;
       renderAddModalContent();
@@ -2806,31 +3250,74 @@
 
     function updateEndDatePreview() {
       const pd = document.getElementById('inp-purchase-date')?.value || TODAY_STR;
-      const wm = document.getElementById('inp-warranty-months')?.value || 0;
+      const wm = Number(document.getElementById('inp-warranty-months')?.value || 0);
       const endInput = document.getElementById('inp-warranty-end-date');
-      if (endInput) endInput.value = addMonths(pd, wm);
+      if (endInput) {
+        endInput.value = wm > 0 ? addMonths(pd, wm) : '';
+      }
     }
 
     function submitManualVault(e) {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const purchase_date = fd.get('purchase_date') || TODAY_STR;
-      const warranty_months = Number(fd.get('warranty_months') || 0);
-      const warranty_end_date = fd.get('warranty_end_date') || addMonths(purchase_date, warranty_months);
+      captureCurrentReviewTabDraft(e.target);
+
+      const p = tempPrefill || {};
+      const title = String(p.title || '').trim();
+      if (!title) {
+        tempReviewSubTab = 'item';
+        renderAddModalContent();
+        showToast(t('fill_item_title_toast'), 'amber');
+        return;
+      }
+
+      const isInstallment = tempPaymentMethod === 'installment';
+      let instPayload = null;
+      if (isInstallment) {
+        if (!tempInstallmentDraft) initInstallmentDraftFromPrefill();
+        const d = tempInstallmentDraft;
+        const amt = Number(d.installment_amount || 0);
+        const total = Math.max(1, Number(d.total_count || 0));
+        if (!(amt > 0) || !(total >= 1)) {
+          tempReviewSubTab = 'inst';
+          renderAddModalContent();
+          showToast(t('fill_inst_required_toast'), 'amber');
+          return;
+        }
+        const paid = Math.max(0, Math.min(total, Number(d.paid_count || 0)));
+        const freq = d.frequency || 'monthly';
+        instPayload = {
+          title: String(d.title || '').trim() || (state.lang === 'ar' ? `قسط ${title}` : `${title} Installment`),
+          provider_name: String(d.provider_name || '').trim() || '-',
+          installment_amount: amt,
+          currency: p.currency || 'EGP',
+          total_count: total,
+          paid_count: paid,
+          next_due_date: d.next_due_date || advanceDateByFrequency(p.purchase_date || TODAY_STR, freq),
+          frequency: freq,
+          status: paid >= total ? 'completed' : 'active',
+          notes: String(d.notes || '').trim()
+        };
+      }
+
+      const purchase_date = p.purchase_date || TODAY_STR;
+      const warranty_months = Math.max(0, Number(p.warranty_months || 0));
+      const warranty_end_date = p.warranty_end_date
+        ? p.warranty_end_date
+        : (warranty_months > 0 ? addMonths(purchase_date, warranty_months) : '');
 
       const itemPayload = {
-        title: String(fd.get('title') || '').trim(),
-        merchant_name: String(fd.get('merchant_name') || '').trim() || '-',
-        category: fd.get('category') || 'other',
-        item_type: fd.get('item_type') || 'warranty',
+        title,
+        merchant_name: String(p.merchant_name || '').trim() || '-',
+        category: p.category || 'other',
+        item_type: p.item_type || 'warranty',
         purchase_date,
-        price: Number(fd.get('price') || 0),
-        currency: fd.get('currency') || 'EGP',
+        price: Number(p.price || 0),
+        currency: p.currency || 'EGP',
         warranty_months,
         warranty_end_date,
         image_data: tempWarrantyDataUrl,
         invoice_image_data: tempInvoiceDataUrl,
-        notes: String(fd.get('notes') || '').trim()
+        notes: String(p.notes || '').trim()
       };
 
       if (editingVaultId) {
@@ -2838,17 +3325,38 @@
         if (idx !== -1) {
           state.vaultItems[idx] = { ...state.vaultItems[idx], ...itemPayload };
         }
+        if (instPayload) {
+          const linkedId = tempInstallmentDraft?._linkedId;
+          const existingInstIdx = linkedId ? state.installments.findIndex(i => i.id === linkedId) : -1;
+          if (existingInstIdx !== -1) {
+            state.installments[existingInstIdx] = {
+              ...state.installments[existingInstIdx],
+              ...instPayload,
+              vault_item_id: editingVaultId
+            };
+          } else {
+            state.installments.unshift({ id: 'i-' + Date.now(), vault_item_id: editingVaultId, ...instPayload });
+          }
+        }
         saveState();
         closeModal();
         renderApp();
-        showToast(t('toast_updated'), 'teal');
+        showToast(instPayload ? t('toast_updated_both') : t('toast_updated'), 'teal');
       } else {
-        state.vaultItems.unshift({ id: 'v-' + Date.now(), ...itemPayload });
+        const newVaultId = 'v-' + Date.now();
+        state.vaultItems.unshift({ id: newVaultId, ...itemPayload });
+        if (instPayload) {
+          state.installments.unshift({ id: 'i-' + (Date.now() + 1), vault_item_id: newVaultId, ...instPayload });
+        }
         saveState();
         closeModal();
         state.activeTab = 'vault';
         renderApp();
-        showToast(t('toast_saved'), 'teal');
+        showToast(
+          instPayload ? t('toast_saved_both') : t('toast_saved'),
+          'teal',
+          instPayload ? { label: t('nav_installments'), onClick: () => switchTab('installments') } : null
+        );
       }
     }
 
@@ -2913,18 +3421,25 @@
     function submitInstallment(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const total = Math.max(1, Number(fd.get('total_count') || 12));
+      const total = Math.max(1, Number(fd.get('total_count') || 1));
       const paid = Math.max(0, Math.min(total, Number(fd.get('paid_count') || 0)));
-      const instPayload = {
+      const freq = fd.get('frequency') || 'monthly';
+      const nextDue = fd.get('next_due_date') || advanceDateByFrequency(TODAY_STR, freq);
+
+      const existing = editingInstallmentId
+        ? state.installments.find(i => i.id === editingInstallmentId)
+        : null;
+
+      const payload = {
         vault_item_id: fd.get('vault_item_id') || '',
         title: String(fd.get('title') || '').trim(),
         provider_name: String(fd.get('provider_name') || '').trim() || '-',
         installment_amount: Number(fd.get('installment_amount') || 0),
-        currency: 'EGP',
+        currency: existing?.currency || 'EGP',
         total_count: total,
         paid_count: paid,
-        next_due_date: fd.get('next_due_date') || advanceDateByFrequency(TODAY_STR, 'monthly'),
-        frequency: fd.get('frequency') || 'monthly',
+        next_due_date: nextDue,
+        frequency: freq,
         status: paid >= total ? 'completed' : 'active',
         notes: String(fd.get('notes') || '').trim()
       };
@@ -2932,31 +3447,32 @@
       if (editingInstallmentId) {
         const idx = state.installments.findIndex(i => i.id === editingInstallmentId);
         if (idx !== -1) {
-          state.installments[idx] = { ...state.installments[idx], ...instPayload };
+          state.installments[idx] = { ...state.installments[idx], ...payload };
         }
         saveState();
         closeModal();
         renderApp();
         showToast(t('toast_updated'), 'teal');
       } else {
-        state.installments.unshift({ id: 'i-' + Date.now(), ...instPayload });
+        state.installments.unshift({ id: 'i-' + Date.now(), ...payload });
         saveState();
         closeModal();
         state.activeTab = 'installments';
+        state.instFilter = payload.status === 'completed' ? 'completed' : 'active';
         renderApp();
         showToast(t('toast_saved'), 'teal');
       }
     }
 
     // =========================================================================
-    // 7. AI RECEIPT OCR (SUPABASE PROXY + PERSONAL GEMINI KEY FALLBACK)
+    // 7. AI RECEIPT SCANNER (SUPABASE PROXY + DIRECT GEMINI KEY FALLBACK)
     // =========================================================================
     function parseCleanJson(rawText) {
       if (!rawText) return null;
       const cleaned = String(rawText)
         .trim()
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
+        .replace(/^\x60{3}(?:json)?\s*/i, '')
+        .replace(/\s*\x60{3}$/i, '')
         .trim();
       try {
         return JSON.parse(cleaned);
@@ -2969,6 +3485,49 @@
           return null;
         }
       }
+    }
+
+    function normalizeExtractedReceipt(raw) {
+      const data = raw && typeof raw === 'object' ? raw : {};
+      const itemType = ['warranty', 'receipt', 'document'].includes(String(data.item_type || '').toLowerCase())
+        ? String(data.item_type).toLowerCase()
+        : 'receipt';
+      const paymentMethod = String(data.payment_method || '').toLowerCase() === 'installment' ? 'installment' : 'cash';
+      const price = typeof data.price === 'string'
+        ? parseFloat(data.price.replace(/[^\d.]/g, '')) || 0
+        : Number(data.price || 0);
+      const purchaseDate = /^\d{4}-\d{2}-\d{2}$/.test(data.purchase_date || '') ? data.purchase_date : TODAY_STR;
+      const currency = ['EGP', 'SAR', 'AED', 'USD'].includes(String(data.currency || '').toUpperCase())
+        ? String(data.currency).toUpperCase()
+        : 'EGP';
+      const category = ['appliances', 'electronics', 'car', 'medical', 'other'].includes(String(data.category || '').toLowerCase())
+        ? String(data.category).toLowerCase()
+        : 'other';
+
+      const parsedMonths = Number(data.warranty_months);
+      const hasExplicitMonths =
+        data.warranty_months !== null &&
+        data.warranty_months !== undefined &&
+        data.warranty_months !== '' &&
+        Number.isFinite(parsedMonths) &&
+        parsedMonths > 0;
+      const warrantyMonths = hasExplicitMonths ? Math.min(240, Math.round(parsedMonths)) : 0;
+      const warrantyExplicit = Boolean(data.warranty_explicit) || hasExplicitMonths;
+
+      return {
+        item_type: itemType,
+        payment_method: paymentMethod,
+        title: String(data.title || '').trim(),
+        merchant_name: String(data.merchant_name || '').trim(),
+        category,
+        purchase_date: purchaseDate,
+        price,
+        currency,
+        warranty_months: warrantyMonths,
+        warranty_explicit: warrantyExplicit,
+        notes: String(data.notes || '').trim(),
+        installment_details: paymentMethod === 'installment' ? (data.installment_details || {}) : null
+      };
     }
 
     async function handleReceiptUpload(event) {
@@ -2985,34 +3544,58 @@
       try {
         const { dataUrl, base64 } = await compressImageToBase64(file, 1000, 0.75);
         tempPrefill = null;
+        tempAiMeta = null;
+        tempInstallmentDraft = null;
+        tempPaymentMethod = 'cash';
+        tempReviewSubTab = 'item';
+        tempWarrantyDataUrl = null;
+        // Tentatively keep photo in invoice slot if OCR fails
         tempInvoiceDataUrl = dataUrl;
-        const extracted = await callGeminiVisionOCR(base64);
+
+        const extracted = normalizeExtractedReceipt(await callGeminiVisionOCR(base64));
         state.aiScansUsed += 1;
         saveState();
 
-        const normalizedPrice = typeof extracted.price === 'string'
-          ? parseFloat(extracted.price.replace(/[^\d.]/g, '')) || 0
-          : Number(extracted.price || 0);
-        const normalizedDate = /^\d{4}-\d{2}-\d{2}$/.test(extracted.purchase_date || '')
-          ? extracted.purchase_date
-          : TODAY_STR;
-        const normalizedCurrency = ['EGP', 'SAR', 'AED', 'USD'].includes((extracted.currency || '').toUpperCase())
-          ? extracted.currency.toUpperCase()
-          : 'EGP';
+        // Put the uploaded photo into the exact slot detected by AI
+        if (extracted.item_type === 'warranty') {
+          tempWarrantyDataUrl = dataUrl;
+          tempInvoiceDataUrl = null;
+        } else {
+          tempInvoiceDataUrl = dataUrl;
+          tempWarrantyDataUrl = null;
+        }
 
         tempPrefill = {
-          title: extracted.title || '',
-          merchant_name: extracted.merchant_name || '',
-          category: ['appliances', 'electronics', 'car', 'medical', 'other'].includes(extracted.category) ? extracted.category : 'other',
-          purchase_date: normalizedDate,
-          price: normalizedPrice,
-          currency: normalizedCurrency,
-          warranty_months: Math.max(0, parseInt(extracted.warranty_months, 10) || 12),
-          notes: extracted.notes || ''
+          item_type: extracted.item_type,
+          title: extracted.title,
+          merchant_name: extracted.merchant_name,
+          category: extracted.category,
+          purchase_date: extracted.purchase_date,
+          price: extracted.price,
+          currency: extracted.currency,
+          warranty_months: extracted.warranty_months,
+          warranty_end_date: extracted.warranty_months > 0 ? addMonths(extracted.purchase_date, extracted.warranty_months) : '',
+          notes: extracted.notes
         };
+
+        tempAiMeta = {
+          item_type: extracted.item_type,
+          payment_method: extracted.payment_method,
+          warranty_months: extracted.warranty_months,
+          warranty_explicit: extracted.warranty_explicit
+        };
+
+        tempPaymentMethod = extracted.payment_method;
+        if (extracted.payment_method === 'installment') {
+          initInstallmentDraftFromPrefill(extracted.installment_details);
+        }
+
         modalMode = 'manual';
         renderAddModalContent();
-        showToast(state.lang === 'ar' ? 'تم قراءة الفاتورة بالذكاء الاصطناعي بنجاح ✨' : 'Receipt analyzed with AI ✨', 'teal');
+
+        const docText = extracted.item_type === 'warranty' ? t('ai_detected_warranty') : t('ai_detected_receipt');
+        const payText = extracted.payment_method === 'installment' ? t('ai_detected_installment') : t('ai_detected_cash');
+        showToast(`${docText} • ${payText} ✨`, 'teal');
       } catch (e) {
         if (loadingBox) loadingBox.classList.add('hidden');
         // Keep the uploaded photo attached and switch to manual form so user isn't blocked
@@ -3098,7 +3681,7 @@
             role: 'user',
             parts: [
               {
-                text: `Extract receipt or warranty details from this image (supports Arabic and English). Write title and notes in ${hintLang}. Return strict JSON with: title, merchant_name, category (appliances|electronics|car|medical|other), purchase_date (YYYY-MM-DD), price (number), currency (EGP|SAR|AED|USD), warranty_months (integer, default 12), notes.`
+                text: `Analyze this image (supports Arabic and English) carefully. 1) Classify item_type: "warranty" if it is a warranty certificate/card (شهادة ضمان / بطاقة ضمان), "receipt" if it is a purchase invoice/receipt (فاتورة شراء / إيصال بيع), or "document" otherwise. 2) Extract warranty_months ONLY if explicitly stated in the image (e.g., 1 year = 12, 2 years = 24, 5 years = 60); otherwise set warranty_months = 0 and warranty_explicit = false. 3) Classify payment_method as "installment" if it mentions installments/BNPL/financing (قسط, تقسيط, أقساط, دفعة أولى, فاليو, valU, سهولة, Souhoola, أمان, Aman, كونتكت, Contact, Tabby, Tamara, Installment, EMI, Monthly), otherwise "cash". 4) If installment, fill installment_details (provider_name, installment_amount, total_count, paid_count, frequency: weekly|monthly|quarterly|yearly, next_due_date as YYYY-MM-DD or empty string). Write title and notes in ${hintLang}. Return strict JSON.`
               },
               {
                 inlineData: {
@@ -3110,7 +3693,34 @@
           }
         ],
         generationConfig: {
-          responseMimeType: 'application/json'
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              item_type: { type: 'STRING' },
+              payment_method: { type: 'STRING' },
+              title: { type: 'STRING' },
+              merchant_name: { type: 'STRING' },
+              category: { type: 'STRING' },
+              purchase_date: { type: 'STRING' },
+              price: { type: 'NUMBER' },
+              currency: { type: 'STRING' },
+              warranty_months: { type: 'INTEGER' },
+              warranty_explicit: { type: 'BOOLEAN' },
+              notes: { type: 'STRING' },
+              installment_details: {
+                type: 'OBJECT',
+                properties: {
+                  provider_name: { type: 'STRING' },
+                  installment_amount: { type: 'NUMBER' },
+                  total_count: { type: 'INTEGER' },
+                  paid_count: { type: 'INTEGER' },
+                  frequency: { type: 'STRING' },
+                  next_due_date: { type: 'STRING' }
+                }
+              }
+            }
+          }
         }
       };
 
