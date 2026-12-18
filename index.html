@@ -102,7 +102,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
-            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v2</span>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v3</span>
             <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">خزنة الضمانات والأقساط</p>
@@ -369,7 +369,28 @@
         pwa_offline_msg: 'وضع عدم الاتصال — خزنتك محفوظة وتعمل محلياً',
         gallery_short: 'المعرض',
         camera_short: 'كاميرا',
-        invalid_image_error: 'من فضلك اختر ملف صورة صحيح (JPG / PNG / WEBP)'
+        invalid_image_error: 'من فضلك اختر ملف صورة صحيح (JPG / PNG / WEBP)',
+        ai_key_section: 'إعدادات قراءة الفواتير بالـ AI',
+        ai_key_connected: 'مفتاح AI مفعّل ✓',
+        ai_key_missing_badge: 'غير مفعّل',
+        ai_key_desc: 'لتشغيل القراءة التلقائية على رابط GitHub، الصق مفتاح Gemini API المجاني. يُحفظ على جهازك فقط ولا يُرفع على GitHub.',
+        ai_key_placeholder: 'AIza... الصق المفتاح هنا',
+        ai_key_save: 'حفظ وتفعيل',
+        ai_key_test: 'اختبار',
+        ai_key_clear: 'مسح',
+        ai_key_get_link: 'احصل على مفتاح مجاني من Google AI Studio',
+        ai_key_saved_toast: 'تم حفظ مفتاح Gemini AI بنجاح ✓',
+        ai_key_cleared_toast: 'تم مسح مفتاح AI من هذا الجهاز',
+        ai_key_testing: 'جاري اختبار المفتاح...',
+        ai_key_valid: 'المفتاح شغال بنجاح! جاهز لمسح الفواتير ✨',
+        ai_key_invalid: 'المفتاح غير صحيح أو مرفوض — تأكد منه من AI Studio',
+        ai_key_quota: 'تم تجاوز الحد المجاني مؤقتاً — حاول بعد قليل',
+        ai_key_needed_banner: 'مفتاح Gemini AI غير مضاف — اضغط لإضافته وتفعيل القراءة التلقائية',
+        ai_key_needed_toast: 'أضف مفتاح Gemini AI في الإعدادات للقراءة التلقائية — تم إرفاق الصورة',
+        ai_key_go_settings: 'إضافة المفتاح',
+        ai_key_missing_input: 'اكتب أو الصق المفتاح أولاً',
+        ai_key_read_error: 'تعذّر قراءة البيانات من الصورة — يمكنك إدخالها يدوياً',
+        ai_key_network_error: 'تعذّر الاتصال بخدمة AI — تأكد من الإنترنت وجرب تاني'
       },
       en: {
         brand: 'Damanak',
@@ -532,7 +553,28 @@
         pwa_offline_msg: 'Offline mode — your vault is saved locally',
         gallery_short: 'Gallery',
         camera_short: 'Camera',
-        invalid_image_error: 'Please select a valid image file (JPG / PNG / WEBP)'
+        invalid_image_error: 'Please select a valid image file (JPG / PNG / WEBP)',
+        ai_key_section: 'AI Receipt Scanner Settings',
+        ai_key_connected: 'AI Key Active ✓',
+        ai_key_missing_badge: 'Not Set',
+        ai_key_desc: 'To enable live receipt OCR on GitHub Pages, paste your free Gemini API key. Saved locally on your device only.',
+        ai_key_placeholder: 'AIza... Paste API key here',
+        ai_key_save: 'Save Key',
+        ai_key_test: 'Test',
+        ai_key_clear: 'Clear',
+        ai_key_get_link: 'Get a free key from Google AI Studio',
+        ai_key_saved_toast: 'Gemini API key saved locally ✓',
+        ai_key_cleared_toast: 'AI key removed from this device',
+        ai_key_testing: 'Testing key...',
+        ai_key_valid: 'Key works! Ready to scan receipts ✨',
+        ai_key_invalid: 'Invalid or rejected key — check AI Studio',
+        ai_key_quota: 'Free quota temporarily reached — try again soon',
+        ai_key_needed_banner: 'Gemini AI key not set — tap to add and enable auto-scan',
+        ai_key_needed_toast: 'Add Gemini API key in Settings for auto-fill — photo attached',
+        ai_key_go_settings: 'Add Key',
+        ai_key_missing_input: 'Please paste an API key first',
+        ai_key_read_error: 'Could not read data from image — you can enter it manually',
+        ai_key_network_error: 'Could not reach AI service — check internet and retry'
       }
     };
 
@@ -651,6 +693,7 @@
         darkMode: false,
         isPro: false,
         aiScansUsed: 1,
+        geminiApiKey: '',
         vaultSearch: '',
         vaultCategory: 'all',
         vaultStatus: 'all',
@@ -1511,6 +1554,58 @@
           </button>
         </div>
 
+        <!-- Gemini AI OCR API Key Card (Stored Locally Only) -->
+        <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+              <span>${t('ai_key_section')}</span>
+            </h3>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${state.geminiApiKey ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'}">
+              ${state.geminiApiKey ? t('ai_key_connected') : t('ai_key_missing_badge')}
+            </span>
+          </div>
+
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            ${t('ai_key_desc')}
+          </p>
+
+          <div class="relative">
+            <input
+              id="inp-gemini-key"
+              type="password"
+              dir="ltr"
+              autocomplete="off"
+              spellcheck="false"
+              value="${escapeHTML(state.geminiApiKey || '')}"
+              placeholder="${t('ai_key_placeholder')}"
+              class="w-full pl-3 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+            <button type="button" onclick="toggleApiKeyVisibility()" aria-label="Show/Hide Key" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-1.5 top-1/2 -translate-y-1/2">
+              <i id="api-key-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="saveGeminiApiKey()" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition-colors">
+              ${t('ai_key_save')}
+            </button>
+            <button type="button" onclick="testGeminiApiKey()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold transition-colors">
+              ${t('ai_key_test')}
+            </button>
+            ${state.geminiApiKey ? `
+              <button type="button" onclick="clearGeminiApiKey()" class="px-3 py-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold transition-colors">
+                ${t('ai_key_clear')}
+              </button>
+            ` : ''}
+          </div>
+
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:underline">
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+            <span>${t('ai_key_get_link')}</span>
+          </a>
+        </div>
+
         <!-- Install & Share PWA Card -->
         <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
           <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
@@ -1584,12 +1679,74 @@
     function resetDemoData() {
       const lang = state.lang;
       const dark = state.darkMode;
+      const apiKey = state.geminiApiKey || '';
       state = getDefaultState();
       state.lang = lang;
       state.darkMode = dark;
+      state.geminiApiKey = apiKey;
       saveState();
       renderApp();
       showToast(t('toast_reset'), 'teal');
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById('inp-gemini-key');
+      const icon = document.getElementById('api-key-eye-icon');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (icon) {
+        icon.setAttribute('data-lucide', show ? 'eye-off' : 'eye');
+        refreshIcons();
+      }
+    }
+
+    function saveGeminiApiKey() {
+      const inp = document.getElementById('inp-gemini-key');
+      const key = (inp ? inp.value : '').trim();
+      if (!key) {
+        showToast(t('ai_key_missing_input'), 'amber');
+        return;
+      }
+      state.geminiApiKey = key;
+      saveState();
+      renderApp();
+      showToast(t('ai_key_saved_toast'), 'teal');
+    }
+
+    function clearGeminiApiKey() {
+      state.geminiApiKey = '';
+      saveState();
+      renderApp();
+      showToast(t('ai_key_cleared_toast'), 'amber');
+    }
+
+    async function testGeminiApiKey() {
+      const inp = document.getElementById('inp-gemini-key');
+      const key = (inp ? inp.value : state.geminiApiKey || '').trim();
+      if (!key) {
+        showToast(t('ai_key_missing_input'), 'amber');
+        return;
+      }
+      showToast(t('ai_key_testing'), 'teal');
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+          method: 'GET',
+          headers: { 'x-goog-api-key': key }
+        });
+        if (res.ok) {
+          state.geminiApiKey = key;
+          saveState();
+          renderApp();
+          showToast(t('ai_key_valid'), 'teal');
+        } else if (res.status === 429) {
+          showToast(t('ai_key_quota'), 'amber');
+        } else {
+          showToast(t('ai_key_invalid'), 'red');
+        }
+      } catch (e) {
+        showToast(t('ai_key_network_error'), 'amber');
+      }
     }
 
     function exportData(format) {
@@ -2092,6 +2249,16 @@
             <span>${state.isPro ? t('ai_unlimited') : `${remainingAI} / ${FREE_AI_LIMIT} ${t('ai_quota_left')}`}</span>
           </div>
 
+          ${!state.geminiApiKey ? `
+            <button type="button" onclick="closeModal(); switchTab('settings');" class="w-full text-right px-3 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/25 border border-amber-200 dark:border-amber-800/80 text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2 transition-colors hover:bg-amber-100/70">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <i data-lucide="key-round" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="truncate">${t('ai_key_needed_banner')}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[10px] font-extrabold shrink-0">${t('ai_key_go_settings')}</span>
+            </button>
+          ` : ''}
+
           <div class="rounded-3xl border-2 border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/30 p-5 text-center space-y-3">
             <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto shadow-md shadow-teal-600/25">
               <i data-lucide="scan-line" class="w-6 h-6"></i>
@@ -2487,18 +2654,30 @@
 
       try {
         const { dataUrl, base64 } = await compressImageToBase64(file, 1000, 0.75);
+        tempPrefill = null;
         tempInvoiceDataUrl = dataUrl;
         const extracted = await callGeminiVisionOCR(base64);
         state.aiScansUsed += 1;
         saveState();
+
+        const normalizedPrice = typeof extracted.price === 'string'
+          ? parseFloat(extracted.price.replace(/[^\d.]/g, '')) || 0
+          : Number(extracted.price || 0);
+        const normalizedDate = /^\d{4}-\d{2}-\d{2}$/.test(extracted.purchase_date || '')
+          ? extracted.purchase_date
+          : TODAY_STR;
+        const normalizedCurrency = ['EGP', 'SAR', 'AED', 'USD'].includes((extracted.currency || '').toUpperCase())
+          ? extracted.currency.toUpperCase()
+          : 'EGP';
+
         tempPrefill = {
           title: extracted.title || '',
           merchant_name: extracted.merchant_name || '',
           category: ['appliances', 'electronics', 'car', 'medical', 'other'].includes(extracted.category) ? extracted.category : 'other',
-          purchase_date: extracted.purchase_date || TODAY_STR,
-          price: extracted.price || 0,
-          currency: extracted.currency || 'EGP',
-          warranty_months: extracted.warranty_months || 12,
+          purchase_date: normalizedDate,
+          price: normalizedPrice,
+          currency: normalizedCurrency,
+          warranty_months: Math.max(0, parseInt(extracted.warranty_months, 10) || 12),
           notes: extracted.notes || ''
         };
         modalMode = 'manual';
@@ -2509,19 +2688,41 @@
         // Still keep the uploaded photo attached and switch to manual form so user isn't blocked
         modalMode = 'manual';
         renderAddModalContent();
-        showToast('تم إرفاق الصورة — يمكنك إدخال البيانات يدوياً', 'amber');
+        if (e && e.code === 'MISSING_API_KEY') {
+          showToast(t('ai_key_needed_toast'), 'amber');
+        } else if (e && e.code === 'INVALID_API_KEY') {
+          showToast(t('ai_key_invalid'), 'red');
+        } else if (e && e.code === 'QUOTA_EXCEEDED') {
+          showToast(t('ai_key_quota'), 'amber');
+        } else if (e && e.code === 'NETWORK_ERROR') {
+          showToast(t('ai_key_network_error'), 'amber');
+        } else {
+          showToast(t('ai_key_read_error'), 'amber');
+        }
+      }
+    }
+
+    function parseCleanJsonResponse(rawText) {
+      if (!rawText) return null;
+      const cleaned = rawText.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) return JSON.parse(match[0]);
+        return null;
       }
     }
 
     async function callGeminiVisionOCR(base64Image) {
-      const apiKey = ""; // Provided automatically at runtime
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const userKey = (state.geminiApiKey || '').trim();
+      const apiKey = ""; // Provided automatically at runtime inside preview environment
 
       const payload = {
         contents: [{
           role: 'user',
           parts: [
-            { text: 'Extract receipt or warranty details from this image. Return JSON with title, merchant_name, category (appliances|electronics|car|medical|other), purchase_date (YYYY-MM-DD), price (number), currency (EGP|SAR|AED|USD), warranty_months (integer, default 12 if not mentioned), and notes.' },
+            { text: 'Extract receipt or warranty details from this image (supports Arabic and English). Return JSON with: title (concise product name in the receipt language), merchant_name (store or company), category (one of: appliances, electronics, car, medical, other), purchase_date (YYYY-MM-DD using Latin digits), price (numeric total paid), currency (one of: EGP, SAR, AED, USD), warranty_months (integer, default 12 if not mentioned), and notes (serial number, invoice number, or warranty terms).' },
             { inlineData: { mimeType: 'image/jpeg', data: base64Image } }
           ]
         }],
@@ -2543,23 +2744,67 @@
         }
       };
 
-      // Exponential backoff retry (up to 3 attempts)
-      let delay = 1000;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+      // Use header auth with current Flash models when user supplies their own key (e.g., GitHub Pages)
+      const models = userKey
+        ? ['gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite']
+        : ['gemini-3-flash-preview'];
+
+      let lastErr = null;
+      for (const model of models) {
+        const url = userKey
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+          : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (userKey) headers['x-goog-api-key'] = userKey;
+
+        let res;
+        try {
+          res = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(payload)
+          });
+        } catch (networkErr) {
+          const err = new Error('Network error');
+          err.code = 'NETWORK_ERROR';
+          throw err;
+        }
+
         if (res.ok) {
           const data = await res.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return JSON.parse(text);
+          const parsed = parseCleanJsonResponse(text);
+          if (parsed) return parsed;
+          lastErr = new Error('Empty OCR response');
+          continue;
         }
-        await new Promise(r => setTimeout(r, delay));
-        delay *= 2;
+
+        const errBody = await res.text().catch(() => '');
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          if (!userKey) {
+            const err = new Error('Missing API key');
+            err.code = 'MISSING_API_KEY';
+            throw err;
+          }
+          const lowerBody = errBody.toLowerCase();
+          if (res.status === 401 || res.status === 403 || lowerBody.includes('api_key') || lowerBody.includes('api key')) {
+            const err = new Error('Invalid API key');
+            err.code = 'INVALID_API_KEY';
+            throw err;
+          }
+          lastErr = new Error(`HTTP ${res.status}`);
+          continue;
+        }
+        if (res.status === 429) {
+          const err = new Error('Quota exceeded');
+          err.code = 'QUOTA_EXCEEDED';
+          throw err;
+        }
+        lastErr = new Error(`HTTP ${res.status}`);
       }
-      throw new Error('OCR failed');
+
+      throw lastErr || new Error('OCR failed');
     }
 
     function simulateDemoAiScan() {
