@@ -260,6 +260,8 @@
         ai_unlimited: 'مسح لا محدود (Pro)',
         ai_upload_title: 'صوّر الفاتورة أو ارفعها من المعرض',
         ai_upload_desc: 'الذكاء الاصطناعي هيقرأ السعر، التاريخ، ومدة الضمان أوتوماتيك',
+        btn_take_photo: 'تصوير بالكاميرا',
+        btn_pick_gallery: 'اختيار من المعرض',
         ai_simulate_btn: 'جرّب مسح فاتورة تجريبية',
         ai_analyzing: 'جاري قراءة الفاتورة بالذكاء الاصطناعي...',
         ai_paywall_title: 'وصلت للحد المجاني الشهري (5 فواتير)',
@@ -418,6 +420,8 @@
         ai_unlimited: 'Unlimited AI Scans (Pro)',
         ai_upload_title: 'Snap or upload a receipt',
         ai_upload_desc: 'AI extracts price, date, merchant & warranty automatically',
+        btn_take_photo: 'Take Photo',
+        btn_pick_gallery: 'From Gallery',
         ai_simulate_btn: 'Try Demo Receipt Scan',
         ai_analyzing: 'Analyzing receipt with Gemini AI...',
         ai_paywall_title: 'Free Monthly Limit Reached (5 Scans)',
@@ -1700,7 +1704,7 @@
                     <span class="text-[10px] font-bold text-slate-400">${t('no_warranty_img')}</span>
                     <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold transition-all active:scale-95">
                       <span>${t('quick_attach_warranty')}</span>
-                      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'warranty')" />
+                      <input type="file" accept="image/*" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'warranty')" />
                     </label>
                   </div>
                 `}
@@ -1728,7 +1732,7 @@
                     <span class="text-[10px] font-bold text-slate-400">${t('no_invoice_img')}</span>
                     <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-extrabold transition-all active:scale-95">
                       <span>${t('quick_attach_invoice')}</span>
-                      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'invoice')" />
+                      <input type="file" accept="image/*" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'invoice')" />
                     </label>
                   </div>
                 `}
@@ -2057,22 +2061,33 @@
       }
 
       return `
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between text-[11px] font-bold px-1">
-            <span class="text-slate-500">Gemini Vision AI</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300">
-              ${state.isPro ? t('ai_unlimited') : `${remainingAI} / ${FREE_AI_LIMIT} ${t('ai_quota_left')}`}
-            </span>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 font-bold">
+            <span>✨ Gemini Vision OCR</span>
+            <span>${state.isPro ? t('ai_unlimited') : `${remainingAI} / ${FREE_AI_LIMIT} ${t('ai_quota_left')}`}</span>
           </div>
 
-          <label class="block cursor-pointer rounded-3xl border-2 border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/30 p-6 text-center hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors">
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
-            <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md shadow-teal-600/25">
-              <i data-lucide="camera" class="w-6 h-6"></i>
+          <div class="rounded-3xl border-2 border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/30 p-5 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto shadow-md shadow-teal-600/25">
+              <i data-lucide="scan-line" class="w-6 h-6"></i>
             </div>
-            <div class="text-xs font-extrabold text-slate-900 dark:text-white">${t('ai_upload_title')}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${t('ai_upload_desc')}</div>
-          </label>
+            <div>
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">${t('ai_upload_title')}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${t('ai_upload_desc')}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>${t('btn_take_photo')}</span>
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
+              </label>
+              <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                <i data-lucide="image" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                <span>${t('btn_pick_gallery')}</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)" />
+              </label>
+            </div>
+          </div>
 
           <div id="ai-loading-box" class="hidden rounded-2xl bg-slate-100 dark:bg-slate-800 p-4 flex items-center justify-center gap-3 text-xs font-bold text-teal-700 dark:text-teal-300">
             <div class="w-5 h-5 border-2 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
