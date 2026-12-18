@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ضمانك | Damanak - خزنة الضمانات والفواتير والأقساط</title>
+
+  <!-- PWA & Mobile Standalone Meta Tags -->
+  <meta name="description" content="خزنة الضمانات والفواتير والأقساط الذكية - احفظ ضماناتك وفواتيرك وتابع أقساطك بسهولة." />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ضمانك" />
+  <link id="pwa-manifest" rel="manifest" />
+  <link id="pwa-icon" rel="icon" type="image/png" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+    }
+    /* Custom thin scrollbar for chips & lists */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    /* Safe-area spacing when installed as full-screen PWA on iPhone/Android */
+    .safe-pt {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .safe-pb {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex justify-center sm:py-6 sm:px-4 transition-colors duration-200">
+
+  <!-- Mobile App Shell Container -->
+  <div id="app-shell" class="w-full max-w-[430px] bg-slate-50 dark:bg-slate-900 sm:rounded-[2.25rem] sm:shadow-2xl sm:border sm:border-slate-300/70 dark:sm:border-slate-800 flex flex-col min-h-screen sm:min-h-[840px] sm:max-h-[92vh] relative overflow-hidden">
+
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 pb-3 safe-pt flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center shadow-md shadow-teal-600/25">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
+            <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
+          </div>
+          <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">خزنة الضمانات والأقساط</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Quick PWA Install Button (hidden automatically if already installed) -->
+        <button id="btn-pwa-install" onclick="triggerPWAInstall()" aria-label="Install App" class="px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-900/40 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 text-[11px] font-extrabold flex items-center gap-1 transition-colors border border-teal-200/70 dark:border-teal-800">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span id="header-install-label">تثبيت</span>
+        </button>
+        <!-- Language Toggle -->
+        <button id="btn-lang-toggle" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">
+          EN
+        </button>
+        <!-- Dark Mode Toggle -->
+        <button id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 transition-colors">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Offline Mode Indicator Banner -->
+    <div id="offline-banner" class="hidden bg-amber-500 text-white text-[11px] font-extrabold px-4 py-1.5 flex items-center justify-center gap-1.5">
+      <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
+      <span id="offline-banner-text">وضع عدم الاتصال — بياناتك محفوظة وتعمل محلياً</span>
+    </div>
+
+    <!-- Main Scrollable Content Area -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 px-4 pt-4 space-y-5">
+      <!-- Views are dynamically rendered here -->
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="sticky bottom-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pt-1.5 safe-pb">
+      <div class="grid grid-cols-5 items-center">
+        <!-- Tab 1: Dashboard -->
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-teal-600 dark:text-teal-400 transition-colors">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold" data-i18n="nav_dashboard">الرئيسية</span>
+        </button>
+
+        <!-- Tab 2: Vault -->
+        <button onclick="switchTab('vault')" data-tab="vault" class="nav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-slate-400 dark:text-slate-500 transition-colors">
+          <i data-lucide="shield" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold" data-i18n="nav_vault">الخزنة</span>
+        </button>
+
+        <!-- Center FAB (+) -->
+        <div class="flex justify-center -mt-7">
+          <button onclick="openAddModal('ai')" aria-label="Smart Add" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 hover:from-teal-600 hover:to-teal-800 text-white shadow-lg shadow-teal-600/35 flex items-center justify-center transform active:scale-95 transition-all border-4 border-slate-50 dark:border-slate-900">
+            <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
+          </button>
+        </div>
+
+        <!-- Tab 3: Installments -->
+        <button onclick="switchTab('installments')" data-tab="installments" class="nav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-slate-400 dark:text-slate-500 transition-colors">
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold" data-i18n="nav_installments">الأقساط</span>
+        </button>
+
+        <!-- Tab 4: Settings -->
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 gap-0.5 text-slate-400 dark:text-slate-500 transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold" data-i18n="nav_settings">الإعدادات</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed sm:absolute bottom-20 left-4 right-4 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+    <!-- Modal Overlay (Smart Add / Detail / Confirm) -->
+    <div id="modal-root" class="hidden fixed sm:absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <!-- Modal content injected here -->
+    </div>
+
+    <!-- Full-Screen Interactive Image Lightbox -->
+    <div id="lightbox-root" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col select-none">
+      <!-- Lightbox content injected here -->
+    </div>
+
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, REFERENCE DATE & I18N DICTIONARY
+    // =========================================================================
+    const STORAGE_KEY = 'damanak_app_state_v1';
+    const FREE_AI_LIMIT = 5;
+    const FREE_ITEMS_LIMIT = 10;
+
+    // Use real device local date (YYYY-MM-DD) so deployed PWA countdowns update live every day
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    const TODAY_STR = getLocalTodayStr();
+
+    const I18N = {
+      ar: {
+        brand: 'ضمانك',
+        subtitle: 'خزنة الضمانات والأقساط',
+        nav_dashboard: 'الرئيسية',
+        nav_vault: 'الخزنة',
+        nav_installments: 'الأقساط',
+        nav_settings: 'الإعدادات',
+        hero_monthly: 'إجمالي الأقساط الشهرية',
+        hero_protected: 'قيمة الأجهزة المحمية',
+        hero_active_warranties: 'ضمانات سارية',
+        urgent_alerts: 'تنبيهات عاجلة',
+        no_alerts: 'كل أمورك تمام! مفيش تنبيهات عاجلة حالياً.',
+        recent_activity: 'أحدث الإضافات في الخزنة',
+        view_all: 'عرض الكل',
+        egp: 'ج.م',
+        days_left: 'يوم متبقي',
+        day_left: 'يوم واحد',
+        due_in: 'مستحق خلال',
+        expires_in: 'ينتهي خلال',
+        expired: 'منتهي',
+        overdue: 'متأخر',
+        today: 'اليوم',
+        search_placeholder: 'ابحث باسم المنتج أو المحل...',
+        cat_all: 'الكل',
+        cat_appliances: 'أجهزة منزلية',
+        cat_electronics: 'إلكترونيات',
+        cat_car: 'سيارات',
+        cat_medical: 'طبي',
+        cat_other: 'أخرى',
+        status_all: 'الكل',
+        status_active: 'ساري',
+        status_expiring: 'قرب ينتهي',
+        status_expired: 'منتهي',
+        type_warranty: 'ضمان',
+        type_receipt: 'فاتورة',
+        type_document: 'مستند',
+        inst_active: 'نشطة',
+        inst_completed: 'مكتملة',
+        mark_paid: 'سددت القسط ✓',
+        paid_label: 'مدفوع',
+        of_label: 'من',
+        installment_unit: 'قسط',
+        monthly_commitment: 'التزامك الشهري الحالي',
+        overall_progress: 'نسبة إنجاز الأقساط',
+        next_due: 'القسط القادم',
+        add_modal_title: 'إضافة ذكية',
+        tab_ai: 'مسح بالـ AI',
+        tab_manual: 'ضمان يدوي',
+        tab_inst: 'قسط جديد',
+        ai_quota_left: 'متبقي هذا الشهر',
+        ai_unlimited: 'مسح لا محدود (Pro)',
+        ai_upload_title: 'صوّر الفاتورة أو ارفعها من المعرض',
+        ai_upload_desc: 'الذكاء الاصطناعي هيقرأ السعر، التاريخ، ومدة الضمان أوتوماتيك',
+        ai_simulate_btn: 'جرّب مسح فاتورة تجريبية',
+        ai_analyzing: 'جاري قراءة الفاتورة بالذكاء الاصطناعي...',
+        ai_paywall_title: 'وصلت للحد المجاني الشهري (5 فواتير)',
+        ai_paywall_desc: 'فعّل تجربة Pro مجاناً عشان تمسح فواتير بلا حدود وتاخد نسخة احتياطية على السحابة.',
+        ai_activate_pro: 'تفعيل تجربة Pro مجاناً',
+        field_title: 'اسم المنتج / البيان',
+        field_merchant: 'المحل / الشركة',
+        field_category: 'التصنيف',
+        field_type: 'النوع',
+        field_price: 'السعر',
+        field_currency: 'العملة',
+        field_purchase_date: 'تاريخ الشراء',
+        field_warranty_months: 'مدة الضمان (بالشهور)',
+        field_warranty_end: 'ينتهي الضمان في:',
+        field_notes: 'ملاحظات / سيريال نمبر',
+        field_photo: 'صورة الفاتورة (اختياري)',
+        field_provider: 'جهة التقسيط',
+        field_inst_amount: 'قيمة القسط',
+        field_total_count: 'إجمالي عدد الأقساط',
+        field_paid_count: 'عدد الأقساط المدفوعة',
+        field_frequency: 'دورية السداد',
+        field_next_due: 'تاريخ القسط القادم',
+        field_link_vault: 'ربط بمنتج في الخزنة (اختياري)',
+        freq_weekly: 'أسبوعي',
+        freq_monthly: 'شهري',
+        freq_quarterly: 'ربع سنوي',
+        freq_yearly: 'سنوي',
+        save_btn: 'حفظ في الخزنة',
+        save_inst_btn: 'حفظ القسط',
+        save_changes_btn: 'حفظ التعديلات',
+        edit_btn: 'تعديل',
+        edit_vault_title: 'تعديل الضمان / الفاتورة',
+        edit_inst_title: 'تعديل القسط',
+        replace_photo: 'تغيير الصورة',
+        remove_photo: 'حذف الصورة',
+        add_photo: 'إضافة صورة فاتورة',
+        cancel_btn: 'إلغاء',
+        delete_btn: 'حذف',
+        close_btn: 'إغلاق',
+        undo_btn: 'تراجع',
+        toast_paid: 'تم تسجيل سداد القسط بنجاح!',
+        toast_undone: 'تم التراجع عن السداد',
+        toast_saved: 'تم الحفظ بنجاح!',
+        toast_updated: 'تم حفظ التعديلات بنجاح',
+        toast_deleted: 'تم الحذف بنجاح',
+        toast_reset: 'تمت استعادة البيانات التجريبية',
+        settings_plan_title: 'باقتك الحالية',
+        plan_free: 'الباقة المجانية',
+        plan_pro: 'باقة Pro المميزة',
+        toggle_pro_on: 'تفعيل تجربة Pro مجاناً',
+        toggle_pro_off: 'العودة للباقة المجانية',
+        export_section: 'تصدير البيانات والنسخ الاحتياطي',
+        export_json: 'تصدير JSON',
+        export_csv: 'تصدير Excel (CSV)',
+        prefs_section: 'التفضيلات',
+        dark_mode: 'الوضع الليلي',
+        language_label: 'اللغة (عربي / English)',
+        reset_demo: 'إعادة ضبط البيانات التجريبية',
+        confirm_delete_title: 'تأكيد الحذف',
+        confirm_delete_msg: 'هل أنت متأكد من حذف هذا العنصر؟ لا يمكن التراجع عن هذه الخطوة.',
+        linked_installments: 'أقساط مرتبطة بهذا المنتج',
+        no_items: 'لا توجد عناصر مطابقة للبحث.',
+        months_short: 'شهر',
+        completed_badge: 'مكتمل بالكامل ✓',
+        receipt_image_section: 'صورة الضمان / الفاتورة',
+        tap_to_zoom: 'اضغط للتكبير',
+        no_image_title: 'لا توجد صورة مرفقة لهذا الضمان',
+        quick_attach_btn: 'أضف صورة الضمان الآن 📷',
+        image_attached_success: 'تم إرفاق صورة الضمان وحفظها بنجاح!',
+        storage_quota_error: 'مساحة التخزين المحلية ممتلئة! جرّب حذف بعض الصور القديمة.',
+        download_image: 'تحميل',
+        rotate_image: 'تدوير',
+        reset_zoom: '100%',
+        docs_images_section: 'صور الضمان والفاتورة',
+        warranty_photo_label: 'شهادة الضمان',
+        invoice_photo_label: 'فاتورة الشراء',
+        add_warranty_photo: 'إضافة شهادة الضمان',
+        add_invoice_photo: 'إضافة فاتورة الشراء',
+        quick_attach_warranty: 'أرفق الضمان 📷',
+        quick_attach_invoice: 'أرفق الفاتورة 🧾',
+        no_warranty_img: 'لا توجد صورة ضمان',
+        no_invoice_img: 'لا توجد فاتورة شراء',
+        warranty_attached_success: 'تم إرفاق صورة الضمان بنجاح!',
+        invoice_attached_success: 'تم إرفاق صورة فاتورة الشراء بنجاح!',
+        pwa_install_short: 'تثبيت',
+        pwa_banner_title: 'ثبّت "ضمانك" على شاشة موبايلك',
+        pwa_banner_desc: 'يشتغل بملء الشاشة زي الأبلكيشن العادي ويحفظ بياناتك.',
+        pwa_banner_btn: 'تثبيت الآن',
+        pwa_section_title: 'تثبيت ومشاركة التطبيق (PWA)',
+        pwa_install_btn: 'تثبيت على الشاشة الرئيسية',
+        pwa_installed_badge: 'التطبيق مثبّت بالفعل ✓',
+        pwa_share_btn: 'مشاركة الرابط مع أصحابك',
+        pwa_share_text: 'جرّب تطبيق "ضمانك" لحفظ فواتيرك وضماناتك ومتابعة أقساطك بسهولة!',
+        pwa_copied: 'تم نسخ رابط التطبيق بنجاح! ابعته لأصحابك',
+        pwa_modal_title: 'ثبّت تطبيق "ضمانك" على موبايلك',
+        pwa_ios_title: 'لأجهزة iPhone (متصفح Safari)',
+        pwa_ios_step1: '1. اضغط على زر المشاركة (Share ⬆️) أسفل الشاشة.',
+        pwa_ios_step2: '2. اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).',
+        pwa_ios_step3: '3. اضغط "إضافة" (Add) وهتلاقيه بأيقونته على موبايلك.',
+        pwa_android_title: 'لأجهزة Android (متصفح Chrome)',
+        pwa_android_step1: '1. اضغط على الثلاث نقط (⋮) أعلى المتصفح.',
+        pwa_android_step2: '2. اختر "تثبيت التطبيق" (Install app) أو "إضافة للشاشة الرئيسية".',
+        pwa_android_step3: '3. اضغط "تثبيت" وهيفتحلك فوراً بملء الشاشة.',
+        pwa_offline_msg: 'وضع عدم الاتصال — خزنتك محفوظة وتعمل محلياً'
+      },
+      en: {
+        brand: 'Damanak',
+        subtitle: 'Smart Warranty & Installment Vault',
+        nav_dashboard: 'Home',
+        nav_vault: 'Vault',
+        nav_installments: 'Installments',
+        nav_settings: 'Settings',
+        hero_monthly: 'Monthly Installments',
+        hero_protected: 'Protected Assets Value',
+        hero_active_warranties: 'Active Warranties',
+        urgent_alerts: 'Urgent Alerts',
+        no_alerts: 'All caught up! No urgent alerts right now.',
+        recent_activity: 'Recent Vault Items',
+        view_all: 'View All',
+        egp: 'EGP',
+        days_left: 'days left',
+        day_left: '1 day left',
+        due_in: 'Due in',
+        expires_in: 'Expires in',
+        expired: 'Expired',
+        overdue: 'Overdue',
+        today: 'Today',
+        search_placeholder: 'Search product or merchant...',
+        cat_all: 'All',
+        cat_appliances: 'Appliances',
+        cat_electronics: 'Electronics',
+        cat_car: 'Car',
+        cat_medical: 'Medical',
+        cat_other: 'Other',
+        status_all: 'All',
+        status_active: 'Active',
+        status_expiring: 'Expiring Soon',
+        status_expired: 'Expired',
+        type_warranty: 'Warranty',
+        type_receipt: 'Receipt',
+        type_document: 'Document',
+        inst_active: 'Active',
+        inst_completed: 'Completed',
+        mark_paid: 'Mark Paid ✓',
+        paid_label: 'Paid',
+        of_label: 'of',
+        installment_unit: 'inst.',
+        monthly_commitment: 'Monthly Commitment',
+        overall_progress: 'Overall Completion',
+        next_due: 'Next Due',
+        add_modal_title: 'Smart Add',
+        tab_ai: 'AI Scan',
+        tab_manual: 'Manual Vault',
+        tab_inst: 'Installment',
+        ai_quota_left: 'left this month',
+        ai_unlimited: 'Unlimited AI Scans (Pro)',
+        ai_upload_title: 'Snap or upload a receipt',
+        ai_upload_desc: 'AI extracts price, date, merchant & warranty automatically',
+        ai_simulate_btn: 'Try Demo Receipt Scan',
+        ai_analyzing: 'Analyzing receipt with Gemini AI...',
+        ai_paywall_title: 'Free Monthly Limit Reached (5 Scans)',
+        ai_paywall_desc: 'Activate free Pro preview for unlimited AI scans, cloud backup & exports.',
+        ai_activate_pro: 'Activate Free Pro Preview',
+        field_title: 'Product / Item Title',
+        field_merchant: 'Merchant / Store',
+        field_category: 'Category',
+        field_type: 'Type',
+        field_price: 'Price',
+        field_currency: 'Currency',
+        field_purchase_date: 'Purchase Date',
+        field_warranty_months: 'Warranty Duration (Months)',
+        field_warranty_end: 'Warranty Ends:',
+        field_notes: 'Notes / Serial Number',
+        field_photo: 'Receipt Photo (Optional)',
+        field_provider: 'Installment Provider',
+        field_inst_amount: 'Installment Amount',
+        field_total_count: 'Total Installments',
+        field_paid_count: 'Already Paid',
+        field_frequency: 'Frequency',
+        field_next_due: 'Next Due Date',
+        field_link_vault: 'Link to Vault Item (Optional)',
+        freq_weekly: 'Weekly',
+        freq_monthly: 'Monthly',
+        freq_quarterly: 'Quarterly',
+        freq_yearly: 'Yearly',
+        save_btn: 'Save to Vault',
+        save_inst_btn: 'Save Installment',
+        save_changes_btn: 'Save Changes',
+        edit_btn: 'Edit',
+        edit_vault_title: 'Edit Warranty / Receipt',
+        edit_inst_title: 'Edit Installment',
+        replace_photo: 'Replace Photo',
+        remove_photo: 'Remove Photo',
+        add_photo: 'Add Receipt Photo',
+        cancel_btn: 'Cancel',
+        delete_btn: 'Delete',
+        close_btn: 'Close',
+        undo_btn: 'Undo',
+        toast_paid: 'Installment marked as paid!',
+        toast_undone: 'Payment undone',
+        toast_saved: 'Saved successfully!',
+        toast_updated: 'Changes saved successfully!',
+        toast_deleted: 'Deleted successfully',
+        toast_reset: 'Demo data restored',
+        settings_plan_title: 'Current Plan',
+        plan_free: 'Free Plan',
+        plan_pro: 'Pro Plan',
+        toggle_pro_on: 'Activate Free Pro Preview',
+        toggle_pro_off: 'Switch back to Free Plan',
+        export_section: 'Data Export & Backup',
+        export_json: 'Export JSON',
+        export_csv: 'Export Excel (CSV)',
+        prefs_section: 'Preferences',
+        dark_mode: 'Dark Mode',
+        language_label: 'Language (AR / EN)',
+        reset_demo: 'Reset Demo Data',
+        confirm_delete_title: 'Confirm Deletion',
+        confirm_delete_msg: 'Are you sure you want to delete this item? This action cannot be undone.',
+        linked_installments: 'Linked Installments',
+        no_items: 'No matching items found.',
+        months_short: 'mo',
+        completed_badge: 'Fully Paid ✓',
+        receipt_image_section: 'Warranty / Receipt Image',
+        tap_to_zoom: 'Tap to zoom',
+        no_image_title: 'No warranty image attached yet',
+        quick_attach_btn: 'Attach Warranty Photo Now 📷',
+        image_attached_success: 'Warranty photo attached & saved!',
+        storage_quota_error: 'Local storage is full! Try removing some old photos.',
+        download_image: 'Download',
+        rotate_image: 'Rotate',
+        reset_zoom: '100%',
+        docs_images_section: 'Warranty & Invoice Photos',
+        warranty_photo_label: 'Warranty Certificate',
+        invoice_photo_label: 'Purchase Invoice',
+        add_warranty_photo: 'Add Warranty Photo',
+        add_invoice_photo: 'Add Purchase Invoice',
+        quick_attach_warranty: 'Attach Warranty 📷',
+        quick_attach_invoice: 'Attach Invoice 🧾',
+        no_warranty_img: 'No warranty photo',
+        no_invoice_img: 'No invoice photo',
+        warranty_attached_success: 'Warranty photo attached & saved!',
+        invoice_attached_success: 'Purchase invoice attached & saved!',
+        pwa_install_short: 'Install',
+        pwa_banner_title: 'Install Damanak on Your Phone',
+        pwa_banner_desc: 'Runs full-screen like a native app with instant access.',
+        pwa_banner_btn: 'Install Now',
+        pwa_section_title: 'Install & Share App (PWA)',
+        pwa_install_btn: 'Add to Home Screen',
+        pwa_installed_badge: 'App Installed ✓',
+        pwa_share_btn: 'Share App Link',
+        pwa_share_text: 'Try Damanak — smart vault for warranties, receipts & installments!',
+        pwa_copied: 'App link copied! Ready to share with friends',
+        pwa_modal_title: 'Install Damanak on Your Phone',
+        pwa_ios_title: 'iPhone (Safari)',
+        pwa_ios_step1: '1. Tap the Share icon (⬆️) at the bottom of Safari.',
+        pwa_ios_step2: '2. Scroll down and tap "Add to Home Screen".',
+        pwa_ios_step3: '3. Tap "Add" — Damanak will appear on your home screen.',
+        pwa_android_title: 'Android (Chrome)',
+        pwa_android_step1: '1. Tap the three dots menu (⋮) at the top corner.',
+        pwa_android_step2: '2. Tap "Install app" or "Add to Home screen".',
+        pwa_android_step3: '3. Confirm "Install" to launch in full-screen mode.',
+        pwa_offline_msg: 'Offline mode — your vault is saved locally'
+      }
+    };
+
+    // =========================================================================
+    // 2. SAMPLE RECEIPT / WARRANTY CANVAS GENERATOR & INITIAL DEMO DATA
+    // =========================================================================
+    function generateSampleReceiptImage({ store, title, price, date, warranty, serial, accent = '#0d9488', docType = 'warranty' }) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 820;
+        const ctx = canvas.getContext('2d');
+        const isInvoice = docType === 'invoice';
+
+        // Paper background
+        ctx.fillStyle = isInvoice ? '#fffdf7' : '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Top colored header band
+        ctx.fillStyle = accent;
+        ctx.fillRect(0, 0, canvas.width, 130);
+
+        // Header text
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 34px Cairo, sans-serif';
+        ctx.fillText(store, canvas.width / 2, 62);
+        ctx.font = '600 20px Cairo, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillText(isInvoice ? 'فاتورة شراء ضريبية إلكترونية' : 'شهادة ضمان معتمدة للمنتج', canvas.width / 2, 102);
+
+        // Dashed divider
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(40, 170);
+        ctx.lineTo(600, 170);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Details rows (RTL aligned)
+        const rows = isInvoice ? [
+          ['الصنف:', title],
+          ['تاريخ الفاتورة:', date],
+          ['رقم الفاتورة:', 'INV-' + serial],
+          ['طريقة الدفع:', 'بطاقة بنكية / تقسيط'],
+          ['الإجمالي شامل الضريبة:', price]
+        ] : [
+          ['المنتج:', title],
+          ['تاريخ التفعيل:', date],
+          ['مدة الضمان:', warranty],
+          ['الرقم التسلسلي:', serial],
+          ['قيمة الجهاز:', price]
+        ];
+
+        let y = 230;
+        rows.forEach(([label, val], idx) => {
+          if (idx === rows.length - 1) {
+            ctx.fillStyle = isInvoice ? '#fef3c7' : '#f0fdfa';
+            ctx.fillRect(40, y - 38, 560, 62);
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(40, y - 38, 560, 62);
+          }
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 22px Cairo, sans-serif';
+          ctx.fillText(label, 580, y);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = idx === rows.length - 1 ? accent : '#0f172a';
+          ctx.font = idx === rows.length - 1 ? 'bold 26px Cairo, sans-serif' : 'bold 22px Cairo, sans-serif';
+          ctx.fillText(val, 60, y);
+          y += 78;
+        });
+
+        // Official Stamp Circle
+        ctx.save();
+        ctx.translate(150, 690);
+        ctx.rotate(-0.18);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 64, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 20px Cairo, sans-serif';
+        ctx.fillText(isInvoice ? 'تم السداد' : 'ضمان معتمد', 0, -4);
+        ctx.font = 'bold 16px Cairo, sans-serif';
+        ctx.fillText(isInvoice ? 'PAID INVOICE' : 'VERIFIED', 0, 22);
+        ctx.restore();
+
+        // Barcode simulation on bottom right
+        ctx.fillStyle = '#0f172a';
+        for (let i = 0; i < 36; i++) {
+          const w = (i % 3 === 0) ? 5 : 2;
+          ctx.fillRect(340 + i * 7, 650, w, 75);
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '15px monospace';
+        ctx.fillText(serial, 465, 748);
+
+        return canvas.toDataURL('image/jpeg', 0.78);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getDefaultState() {
+      return {
+        activeTab: 'dashboard',
+        lang: 'ar',
+        darkMode: false,
+        isPro: false,
+        aiScansUsed: 1,
+        vaultSearch: '',
+        vaultCategory: 'all',
+        vaultStatus: 'all',
+        instFilter: 'active',
+        vaultItems: [
+          {
+            id: 'v-ac-01',
+            title: 'تكييف انفرتر 2.25 حصان',
+            merchant_name: 'بي تك (B.TECH)',
+            category: 'appliances',
+            item_type: 'warranty',
+            purchase_date: '2026-09-15',
+            price: 28500,
+            currency: 'EGP',
+            warranty_months: 60,
+            warranty_end_date: '2031-09-15',
+            image_data: generateSampleReceiptImage({
+              store: 'بي تك - B.TECH',
+              title: 'تكييف انفرتر 2.25 حصان',
+              price: '28,500 ج.م',
+              date: '2026-09-15',
+              warranty: '60 شهر (5 سنوات)',
+              serial: 'MD-99812X-EG',
+              accent: '#0d9488',
+              docType: 'warranty'
+            }),
+            invoice_image_data: generateSampleReceiptImage({
+              store: 'بي تك - B.TECH',
+              title: 'تكييف انفرتر 2.25 حصان',
+              price: '28,500 ج.م',
+              date: '2026-09-15',
+              warranty: '60 شهر',
+              serial: '99812',
+              accent: '#1e293b',
+              docType: 'invoice'
+            }),
+            notes: 'ضمان شامل 5 سنوات مع أصل الفاتورة - سيريال MD-99812X'
+          },
+          {
+            id: 'v-buds-02',
+            title: 'سماعة لاسلكية',
+            merchant_name: 'أمازون مصر',
+            category: 'electronics',
+            item_type: 'warranty',
+            purchase_date: '2026-01-05',
+            price: 6400,
+            currency: 'EGP',
+            warranty_months: 12,
+            warranty_end_date: '2027-01-05',
+            image_data: generateSampleReceiptImage({
+              store: 'Amazon.eg - أمازون مصر',
+              title: 'سماعة لاسلكية أصلية',
+              price: '6,400 ج.م',
+              date: '2026-01-05',
+              warranty: '12 شهر (سنة)',
+              serial: 'AMZ-402-88192',
+              accent: '#d97706',
+              docType: 'warranty'
+            }),
+            invoice_image_data: null, // Ready to test attaching purchase invoice
+            notes: 'طلب رقم #402-8819201 - ضمان الوكيل المحلي'
+          },
+          {
+            id: 'v-dish-03',
+            title: 'غسالة أطباق',
+            merchant_name: '2B',
+            category: 'appliances',
+            item_type: 'warranty',
+            purchase_date: '2025-01-10',
+            price: 22000,
+            currency: 'EGP',
+            warranty_months: 24,
+            warranty_end_date: '2027-01-10',
+            image_data: generateSampleReceiptImage({
+              store: '2B Egypt - تو بي',
+              title: 'غسالة أطباق ديجيتال',
+              price: '22,000 ج.م',
+              date: '2025-01-10',
+              warranty: '24 شهر (سنتين)',
+              serial: '2B-DW-77410',
+              accent: '#2563eb',
+              docType: 'warranty'
+            }),
+            invoice_image_data: generateSampleReceiptImage({
+              store: '2B Egypt - تو بي',
+              title: 'غسالة أطباق ديجيتال',
+              price: '22,000 ج.م',
+              date: '2025-01-10',
+              warranty: '24 شهر',
+              serial: '77410',
+              accent: '#0f172a',
+              docType: 'invoice'
+            }),
+            notes: 'تفعيل الضمان تم عبر الخط الساخن للشركة'
+          },
+          {
+            id: 'v-car-04',
+            title: 'صيانة الـ 90,000 كم للسيارة',
+            merchant_name: 'مركز خدمة معتمد',
+            category: 'car',
+            item_type: 'receipt',
+            purchase_date: '2026-10-20',
+            price: 4800,
+            currency: 'EGP',
+            warranty_months: 6,
+            warranty_end_date: '2027-04-20',
+            image_data: null,
+            invoice_image_data: null,
+            notes: 'تغيير سيور وفلاتر وزيت فتيس - ضمان 6 شهور على قطع الغيار'
+          }
+        ],
+        installments: [
+          {
+            id: 'i-ac-01',
+            vault_item_id: 'v-ac-01',
+            title: 'قسط التكييف',
+            provider_name: 'فاليو (valU)',
+            installment_amount: 2650,
+            currency: 'EGP',
+            total_count: 12,
+            paid_count: 3,
+            next_due_date: '2026-12-21', // 3 days from Dec 18, 2026 (Urgent!)
+            frequency: 'monthly',
+            status: 'active'
+          },
+          {
+            id: 'i-mob-02',
+            vault_item_id: '',
+            title: 'قسط موبايل',
+            provider_name: 'البنك التجاري الدولي (CIB)',
+            installment_amount: 3200,
+            currency: 'EGP',
+            total_count: 18,
+            paid_count: 8,
+            next_due_date: '2027-01-01', // 14 days
+            frequency: 'monthly',
+            status: 'active'
+          },
+          {
+            id: 'i-gym-03',
+            vault_item_id: '',
+            title: 'اشتراك جيم سنوي (تقسيط)',
+            provider_name: 'سهولة (Souhoola)',
+            installment_amount: 750,
+            currency: 'EGP',
+            total_count: 6,
+            paid_count: 5,
+            next_due_date: '2026-12-28', // 10 days
+            frequency: 'monthly',
+            status: 'active'
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let lastUndoSnapshot = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const defaults = getDefaultState();
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        const merged = { ...defaults, ...parsed };
+        // Backfill sample warranty & invoice images for pre-loaded demo items from earlier versions
+        if (Array.isArray(merged.vaultItems)) {
+          const defaultMap = Object.fromEntries(defaults.vaultItems.map(i => [i.id, i]));
+          merged.vaultItems = merged.vaultItems.map(item => {
+            const def = defaultMap[item.id];
+            if (!def) return item;
+            const updated = { ...item };
+            if (updated.image_data === undefined && def.image_data) {
+              updated.image_data = def.image_data;
+            }
+            if (updated.invoice_image_data === undefined && def.invoice_image_data) {
+              updated.invoice_image_data = def.invoice_image_data;
+            }
+            return updated;
+          });
+        }
+        return merged;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast(t('storage_quota_error'), 'amber');
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPER UTILITIES (DATES, FORMATTING, IMAGE COMPRESSION)
+    // =========================================================================
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ar[key] || key;
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMoney(amount, currency = 'EGP') {
+      const num = Number(amount || 0);
+      const formatted = num.toLocaleString(state.lang === 'ar' ? 'ar-EG' : 'en-US', {
+        maximumFractionDigits: 2
+      });
+      const unit = currency === 'EGP' ? t('egp') : currency;
+      return `${formatted} ${unit}`;
+    }
+
+    function diffDaysFromToday(dateStr) {
+      if (!dateStr) return 9999;
+      const [ty, tm, td] = TODAY_STR.split('-').map(Number);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!y || !m || !d) return 9999;
+      const todayUtc = Date.UTC(ty, tm - 1, td);
+      const targetUtc = Date.UTC(y, m - 1, d);
+      return Math.round((targetUtc - todayUtc) / 86400000);
+    }
+
+    function addMonths(dateStr, months) {
+      if (!dateStr) return TODAY_STR;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, (m - 1) + Number(months || 0), d));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function advanceDateByFrequency(dateStr, frequency = 'monthly') {
+      if (!dateStr) return TODAY_STR;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (frequency === 'weekly') dt.setUTCDate(dt.getUTCDate() + 7);
+      else if (frequency === 'quarterly') dt.setUTCMonth(dt.getUTCMonth() + 3);
+      else if (frequency === 'yearly') dt.setUTCFullYear(dt.getUTCFullYear() + 1);
+      else dt.setUTCMonth(dt.getUTCMonth() + 1);
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function getCategoryMeta(category) {
+      const map = {
+        appliances: { icon: 'refrigerator', bg: 'bg-teal-50 dark:bg-teal-900/30', color: 'text-teal-600 dark:text-teal-400' },
+        electronics: { icon: 'smartphone', bg: 'bg-blue-50 dark:bg-blue-900/30', color: 'text-blue-600 dark:text-blue-400' },
+        car: { icon: 'car', bg: 'bg-amber-50 dark:bg-amber-900/30', color: 'text-amber-600 dark:text-amber-400' },
+        medical: { icon: 'heart-pulse', bg: 'bg-rose-50 dark:bg-rose-900/30', color: 'text-rose-600 dark:text-rose-400' },
+        other: { icon: 'package', bg: 'bg-slate-100 dark:bg-slate-700', color: 'text-slate-600 dark:text-slate-300' }
+      };
+      return map[category] || map.other;
+    }
+
+    function getWarrantyStatus(item) {
+      const days = diffDaysFromToday(item.warranty_end_date);
+      if (days < 0) {
+        return {
+          key: 'expired',
+          days,
+          badgeClass: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+          barClass: 'bg-red-500'
+        };
+      }
+      if (days <= 45) {
+        return {
+          key: 'expiring',
+          days,
+          badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+          barClass: 'bg-amber-500'
+        };
+      }
+      return {
+        key: 'active',
+        days,
+        badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        barClass: 'bg-teal-500'
+      };
+    }
+
+    function getWarrantyProgressPct(item) {
+      if (!item.purchase_date || !item.warranty_end_date) return 0;
+      const [py, pm, pd] = item.purchase_date.split('-').map(Number);
+      const [ey, em, ed] = item.warranty_end_date.split('-').map(Number);
+      const [ty, tm, td] = TODAY_STR.split('-').map(Number);
+      const start = Date.UTC(py, pm - 1, pd);
+      const end = Date.UTC(ey, em - 1, ed);
+      const now = Date.UTC(ty, tm - 1, td);
+      if (end <= start) return 0;
+      const remaining = Math.max(0, end - now);
+      return Math.max(0, Math.min(100, Math.round((remaining / (end - start)) * 100)));
+    }
+
+    function compressImageToBase64(file, maxDim = 1200, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
+            resolve({ dataUrl, base64 });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 4. THEME, LANGUAGE & NAVIGATION CONTROLS
+    // =========================================================================
+    function applyThemeAndLang() {
+      const html = document.documentElement;
+      html.classList.toggle('dark', Boolean(state.darkMode));
+      html.lang = state.lang;
+      html.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+      const brandEl = document.getElementById('header-brand');
+      const subEl = document.getElementById('header-subtitle');
+      const proBadge = document.getElementById('pro-badge-header');
+      const langBtn = document.getElementById('btn-lang-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const installLabel = document.getElementById('header-install-label');
+      const offlineText = document.getElementById('offline-banner-text');
+
+      if (brandEl) brandEl.textContent = t('brand');
+      if (subEl) subEl.textContent = t('subtitle');
+      if (proBadge) proBadge.classList.toggle('hidden', !state.isPro);
+      if (langBtn) langBtn.textContent = state.lang === 'ar' ? 'EN' : 'عربي';
+      if (themeIcon) themeIcon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+      if (installLabel) installLabel.textContent = t('pwa_install_short');
+      if (offlineText) offlineText.textContent = t('pwa_offline_msg');
+      updatePWAInstallUI();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === state.activeTab;
+        btn.classList.toggle('text-teal-600', isActive);
+        btn.classList.toggle('dark:text-teal-400', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('dark:text-slate-500', !isActive);
+      });
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      renderApp();
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      saveState();
+      renderApp();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderApp();
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    // =========================================================================
+    // 5. TOAST NOTIFICATIONS (NO ALERT / CONFIRM)
+    // =========================================================================
+    function showToast(message, variant = 'teal', withUndo = false) {
+      const container = document.getElementById('toast-container');
+      const id = 'toast-' + Date.now();
+      const colors = {
+        teal: 'bg-slate-900 dark:bg-teal-600 text-white',
+        amber: 'bg-amber-600 text-white',
+        red: 'bg-red-600 text-white'
+      };
+      const div = document.createElement('div');
+      div.id = id;
+      div.className = `pointer-events-auto w-full max-w-[380px] px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-xs font-bold animate-fade-in ${colors[variant] || colors.teal}`;
+      div.innerHTML = `
+        <span class="leading-relaxed">${escapeHTML(message)}</span>
+        ${withUndo ? `<button onclick="undoLastPayment('${id}')" class="px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white shrink-0 transition-colors">${t('undo_btn')}</button>` : ''}
+      `;
+      container.appendChild(div);
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      }, withUndo ? 4500 : 2800);
+    }
+
+    // =========================================================================
+    // 6. MAIN RENDERER & VIEWS
+    // =========================================================================
+    function renderApp() {
+      applyThemeAndLang();
+      const main = document.getElementById('main-content');
+
+      if (state.activeTab === 'dashboard') main.innerHTML = renderDashboard();
+      else if (state.activeTab === 'vault') main.innerHTML = renderVault();
+      else if (state.activeTab === 'installments') main.innerHTML = renderInstallments();
+      else if (state.activeTab === 'settings') main.innerHTML = renderSettings();
+
+      refreshIcons();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (e) {}
+      }
+    }
+
+    // ---------------- VIEW 1: DASHBOARD ----------------
+    function renderDashboard() {
+      const activeInst = state.installments.filter(i => i.status === 'active');
+      const monthlyTotal = activeInst.reduce((sum, i) => sum + Number(i.installment_amount || 0), 0);
+      const protectedValue = state.vaultItems.reduce((sum, v) => sum + Number(v.price || 0), 0);
+      const activeWarrantiesCount = state.vaultItems.filter(v => diffDaysFromToday(v.warranty_end_date) >= 0).length;
+
+      // Build Urgent Alerts (Warranties <= 45 days, Installments <= 7 days)
+      const alerts = [];
+      activeInst.forEach(inst => {
+        const days = diffDaysFromToday(inst.next_due_date);
+        if (days <= 7) {
+          alerts.push({
+            type: 'installment',
+            id: inst.id,
+            title: inst.title,
+            subtitle: `${inst.provider_name} • ${formatMoney(inst.installment_amount, inst.currency)}`,
+            days,
+            urgent: days <= 3
+          });
+        }
+      });
+      state.vaultItems.forEach(item => {
+        const days = diffDaysFromToday(item.warranty_end_date);
+        if (days >= 0 && days <= 60) {
+          alerts.push({
+            type: 'vault',
+            id: item.id,
+            title: item.title,
+            subtitle: `${item.merchant_name}`,
+            days,
+            urgent: days <= 10
+          });
+        }
+      });
+      alerts.sort((a, b) => a.days - b.days);
+
+      const recentVault = state.vaultItems.slice(0, 3);
+      const showInstallCard = !isRunningStandalone() && !state.dismissedInstallBanner;
+
+      return `
+        ${showInstallCard ? `
+        <!-- Dismissible PWA Install Promo Card -->
+        <section class="rounded-2xl bg-white dark:bg-slate-800 border border-teal-200/80 dark:border-teal-800/70 p-3 flex items-center justify-between gap-2.5 shadow-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+              <i data-lucide="download" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${t('pwa_banner_title')}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${t('pwa_banner_desc')}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="triggerPWAInstall()" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold transition-colors">
+              ${t('pwa_banner_btn')}
+            </button>
+            <button onclick="dismissInstallBanner()" aria-label="Dismiss" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </section>
+        ` : ''}
+
+        <!-- Hero Summary Card -->
+        <section class="rounded-3xl bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-800 text-white p-5 shadow-lg shadow-teal-700/25 relative overflow-hidden">
+          <div class="absolute -top-10 -left-10 w-36 h-36 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-medium text-teal-100">${t('hero_monthly')}</span>
+            <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">${activeInst.length} ${t('inst_active')}</span>
+          </div>
+          <div class="text-3xl font-extrabold tracking-tight mb-4">${formatMoney(monthlyTotal)}</div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-white/15">
+            <div class="bg-white/10 rounded-2xl p-2.5 backdrop-blur-xs">
+              <div class="text-[11px] text-teal-100 mb-0.5">${t('hero_protected')}</div>
+              <div class="text-sm font-extrabold">${formatMoney(protectedValue)}</div>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-2.5 backdrop-blur-xs">
+              <div class="text-[11px] text-teal-100 mb-0.5">${t('hero_active_warranties')}</div>
+              <div class="text-sm font-extrabold">${activeWarrantiesCount} / ${state.vaultItems.length}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Urgent Alerts Section -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <i data-lucide="bell-ring" class="w-4 h-4 text-amber-500"></i>
+              ${t('urgent_alerts')}
+            </h2>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">${alerts.length}</span>
+          </div>
+
+          ${alerts.length === 0 ? `
+            <div class="rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+              ${t('no_alerts')}
+            </div>
+          ` : `
+            <div class="space-y-2">
+              ${alerts.map(a => {
+                const badgeBg = a.urgent ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+                const borderAccent = a.urgent ? 'border-r-4 border-r-red-500' : 'border-r-4 border-r-amber-500';
+                const dayText = a.days < 0 ? t('overdue') : (a.days === 0 ? t('today') : `${a.type === 'installment' ? t('due_in') : t('expires_in')} ${a.days} ${t('days_left')}`);
+                const onClick = a.type === 'vault' ? `openVaultDetail('${a.id}')` : `switchTab('installments')`;
+                return `
+                  <div onclick="${onClick}" class="cursor-pointer rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 ${borderAccent} p-3.5 flex items-center justify-between gap-3 shadow-xs hover:shadow-md transition-all active:scale-[0.99]">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-9 h-9 rounded-xl ${a.urgent ? 'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400' : 'bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400'} flex items-center justify-center shrink-0">
+                        <i data-lucide="${a.type === 'installment' ? 'calendar-clock' : 'shield-alert'}" class="w-4 h-4"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHTML(a.title)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(a.subtitle)}</div>
+                      </div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-xl shrink-0 ${badgeBg}">${dayText}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+
+        <!-- Recent Vault Activity -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-100">${t('recent_activity')}</h2>
+            <button onclick="switchTab('vault')" class="text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">${t('view_all')}</button>
+          </div>
+          <div class="space-y-2.5">
+            ${recentVault.map(item => renderVaultCard(item)).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // ---------------- VIEW 2: VAULT ----------------
+    function renderVaultCard(item) {
+      const cat = getCategoryMeta(item.category);
+      const status = getWarrantyStatus(item);
+      const pct = getWarrantyProgressPct(item);
+      const statusText = status.days < 0 ? t('expired') : `${status.days} ${t('days_left')}`;
+      const thumbImg = item.image_data || item.invoice_image_data;
+      const photoCount = (item.image_data ? 1 : 0) + (item.invoice_image_data ? 1 : 0);
+
+      return `
+        <div onclick="openVaultDetail('${item.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-3.5 shadow-xs hover:shadow-md transition-all active:scale-[0.99]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              ${thumbImg ? `
+                <div class="w-11 h-11 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 relative bg-slate-100 dark:bg-slate-900">
+                  <img src="${thumbImg}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-md bg-slate-900/80 text-white text-[9px] font-extrabold flex items-center justify-center">
+                    ${photoCount > 1 ? photoCount : '<i data-lucide="image" class="w-2.5 h-2.5"></i>'}
+                  </span>
+                </div>
+              ` : `
+                <div class="w-11 h-11 rounded-2xl ${cat.bg} ${cat.color} flex items-center justify-center shrink-0">
+                  <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                </div>
+              `}
+              <div class="min-w-0">
+                <h3 class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHTML(item.title)}</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(item.merchant_name)} • ${formatMoney(item.price, item.currency)}</p>
+                <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">${item.purchase_date}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-bold px-2 py-1 rounded-xl ${status.badgeClass}">${statusText}</span>
+              <button onclick="event.stopPropagation(); openEditVault('${item.id}')" aria-label="${t('edit_btn')}" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-300 hover:bg-teal-100 hover:text-teal-700 dark:hover:bg-teal-900/50 dark:hover:text-teal-300 transition-colors">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${status.barClass} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVault() {
+      const categories = ['all', 'appliances', 'electronics', 'car', 'medical', 'other'];
+      const statuses = ['all', 'active', 'expiring', 'expired'];
+
+      const filtered = state.vaultItems.filter(item => {
+        const q = state.vaultSearch.trim().toLowerCase();
+        const matchesSearch = !q || item.title.toLowerCase().includes(q) || (item.merchant_name || '').toLowerCase().includes(q);
+        const matchesCat = state.vaultCategory === 'all' || item.category === state.vaultCategory;
+        const st = getWarrantyStatus(item).key;
+        const matchesStatus = state.vaultStatus === 'all' || st === state.vaultStatus;
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      return `
+        <!-- Search Input -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 ${state.lang === 'ar' ? 'right-3.5' : 'left-3.5'}"></i>
+          <input
+            type="text"
+            value="${escapeHTML(state.vaultSearch)}"
+            oninput="state.vaultSearch = this.value; renderApp();"
+            placeholder="${t('search_placeholder')}"
+            class="w-full ${state.lang === 'ar' ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
+        </div>
+
+        <!-- Category Chips -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          ${categories.map(c => {
+            const active = state.vaultCategory === c;
+            return `
+              <button onclick="state.vaultCategory='${c}'; renderApp();" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-colors ${active ? 'bg-teal-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
+                ${t('cat_' + c)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Status Filter Pills -->
+        <div class="grid grid-cols-4 gap-1.5 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-2xl">
+          ${statuses.map(s => {
+            const active = state.vaultStatus === s;
+            return `
+              <button onclick="state.vaultStatus='${s}'; renderApp();" class="py-1.5 rounded-xl text-[11px] font-bold transition-all ${active ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'}">
+                ${t('status_' + s)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Items List -->
+        <div class="space-y-2.5">
+          ${filtered.length === 0 ? `
+            <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-8 text-center text-xs text-slate-500">
+              ${t('no_items')}
+            </div>
+          ` : filtered.map(item => renderVaultCard(item)).join('')}
+        </div>
+      `;
+    }
+
+    // ---------------- VIEW 3: INSTALLMENTS ----------------
+    function renderInstallments() {
+      const activeList = state.installments.filter(i => i.status === 'active');
+      const monthlyTotal = activeList.reduce((s, i) => s + Number(i.installment_amount || 0), 0);
+      const totalCountAll = state.installments.reduce((s, i) => s + Number(i.total_count || 0), 0);
+      const paidCountAll = state.installments.reduce((s, i) => s + Number(i.paid_count || 0), 0);
+      const overallPct = totalCountAll > 0 ? Math.round((paidCountAll / totalCountAll) * 100) : 0;
+
+      const filtered = state.installments.filter(i => i.status === state.instFilter);
+
+      return `
+        <!-- Monthly Summary Card -->
+        <div class="rounded-3xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${t('monthly_commitment')}</div>
+              <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">${formatMoney(monthlyTotal)}</div>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-slate-500 dark:text-slate-400">${t('overall_progress')}</span>
+              <span class="text-teal-600 dark:text-teal-400">${overallPct}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: ${overallPct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active / Completed Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-2xl">
+          <button onclick="state.instFilter='active'; renderApp();" class="py-2 rounded-xl text-xs font-bold transition-all ${state.instFilter === 'active' ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'}">
+            ${t('inst_active')} (${activeList.length})
+          </button>
+          <button onclick="state.instFilter='completed'; renderApp();" class="py-2 rounded-xl text-xs font-bold transition-all ${state.instFilter === 'completed' ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'}">
+            ${t('inst_completed')} (${state.installments.length - activeList.length})
+          </button>
+        </div>
+
+        <!-- Installments List -->
+        <div class="space-y-3">
+          ${filtered.length === 0 ? `
+            <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-8 text-center text-xs text-slate-500">
+              ${t('no_items')}
+            </div>
+          ` : filtered.map(inst => {
+            const pct = Math.min(100, Math.round((inst.paid_count / inst.total_count) * 100));
+            const days = diffDaysFromToday(inst.next_due_date);
+            const isUrgent = inst.status === 'active' && days <= 5;
+            return `
+              <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 p-4 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${escapeHTML(inst.provider_name)}</span>
+                    <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mt-1">${escapeHTML(inst.title)}</h3>
+                  </div>
+                  <div class="text-left">
+                    <div class="text-sm font-extrabold text-teal-600 dark:text-teal-400">${formatMoney(inst.installment_amount, inst.currency)}</div>
+                    <div class="text-[10px] text-slate-400">${t('freq_' + inst.frequency)}</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[11px] font-bold mb-1">
+                    <span class="text-slate-600 dark:text-slate-300">${inst.paid_count} / ${inst.total_count} ${t('installment_unit')}</span>
+                    ${inst.status === 'active' ? `
+                      <span class="${isUrgent ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}">
+                        ${t('next_due')}: ${inst.next_due_date} (${days < 0 ? t('overdue') : days === 0 ? t('today') : `${days} ${t('days_left')}`})
+                      </span>
+                    ` : `<span class="text-teal-600 dark:text-teal-400">${t('completed_badge')}</span>`}
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div class="h-full ${inst.status === 'completed' ? 'bg-emerald-500' : 'bg-teal-500'} rounded-full transition-all" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  ${inst.status === 'active' ? `
+                    <button onclick="markInstallmentPaid('${inst.id}')" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-xs font-extrabold transition-all shadow-sm shadow-teal-600/20">
+                      ${t('mark_paid')}
+                    </button>
+                  ` : `<div class="flex-1"></div>`}
+                  <button onclick="openEditInstallment('${inst.id}')" aria-label="${t('edit_btn')}" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:bg-teal-100 hover:text-teal-700 dark:hover:bg-teal-900/40 dark:hover:text-teal-300 transition-colors">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="confirmDelete('installment', '${inst.id}')" aria-label="Delete" class="p-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function markInstallmentPaid(id) {
+      const idx = state.installments.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      // Save snapshot for Undo
+      lastUndoSnapshot = JSON.parse(JSON.stringify(state.installments[idx]));
+
+      const inst = state.installments[idx];
+      inst.paid_count += 1;
+      if (inst.paid_count >= inst.total_count) {
+        inst.paid_count = inst.total_count;
+        inst.status = 'completed';
+      } else {
+        inst.next_due_date = advanceDateByFrequency(inst.next_due_date, inst.frequency);
+      }
+      saveState();
+      renderApp();
+      showToast(t('toast_paid'), 'teal', true);
+    }
+
+    function undoLastPayment(toastId) {
+      if (!lastUndoSnapshot) return;
+      const idx = state.installments.findIndex(i => i.id === lastUndoSnapshot.id);
+      if (idx !== -1) {
+        state.installments[idx] = lastUndoSnapshot;
+        lastUndoSnapshot = null;
+        saveState();
+        renderApp();
+      }
+      const el = document.getElementById(toastId);
+      if (el) el.remove();
+      showToast(t('toast_undone'), 'amber', false);
+    }
+
+    // ---------------- VIEW 4: PLAN & SETTINGS ----------------
+    function renderSettings() {
+      const remainingAI = Math.max(0, FREE_AI_LIMIT - state.aiScansUsed);
+      return `
+        <!-- Freemium vs Pro Card -->
+        <div class="rounded-3xl p-5 border ${state.isPro ? 'bg-gradient-to-br from-amber-500/15 to-teal-500/10 border-amber-400/50' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'} shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${t('settings_plan_title')}</div>
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5">
+                ${state.isPro ? t('plan_pro') : t('plan_free')}
+                ${state.isPro ? '<i data-lucide="crown" class="w-5 h-5 text-amber-500"></i>' : ''}
+              </h2>
+            </div>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full ${state.isPro ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">
+              ${state.isPro ? 'PRO' : 'FREE'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="font-bold text-slate-500 dark:text-slate-400 mb-1">AI Scans</div>
+              <div class="font-extrabold text-slate-900 dark:text-white">
+                ${state.isPro ? t('ai_unlimited') : `${remainingAI} / ${FREE_AI_LIMIT} ${t('ai_quota_left')}`}
+              </div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="font-bold text-slate-500 dark:text-slate-400 mb-1">Vault Items</div>
+              <div class="font-extrabold text-slate-900 dark:text-white">
+                ${state.isPro ? '∞ Unlimited' : `${state.vaultItems.length} / ${FREE_ITEMS_LIMIT}`}
+              </div>
+            </div>
+          </div>
+
+          <button onclick="toggleProPlan()" class="w-full py-3 rounded-2xl font-extrabold text-xs transition-all active:scale-[0.98] ${state.isPro ? 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-white' : 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/25'}">
+            ${state.isPro ? t('toggle_pro_off') : t('toggle_pro_on')}
+          </button>
+        </div>
+
+        <!-- Install & Share PWA Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+            <i data-lucide="smartphone" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+            ${t('pwa_section_title')}
+          </h3>
+          <div class="grid grid-cols-1 gap-2">
+            ${isRunningStandalone() ? `
+              <div class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200/70 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold text-center">
+                ${t('pwa_installed_badge')}
+              </div>
+            ` : `
+              <button onclick="triggerPWAInstall()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition-colors shadow-sm shadow-teal-600/20">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                ${t('pwa_install_btn')}
+              </button>
+            `}
+            <button onclick="shareAppLink()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold transition-colors">
+              <i data-lucide="share-2" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+              ${t('pwa_share_btn')}
+            </button>
+          </div>
+        </div>
+
+        <!-- Export Data -->
+        <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100">${t('export_section')}</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportData('json')" class="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold transition-colors">
+              <i data-lucide="file-json" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+              ${t('export_json')}
+            </button>
+            <button onclick="exportData('csv')" class="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-bold transition-colors">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+              ${t('export_csv')}
+            </button>
+          </div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-700/70">
+          <div class="p-4 flex items-center justify-between">
+            <span class="text-xs font-bold">${t('dark_mode')}</span>
+            <button onclick="toggleTheme()" class="w-11 h-6 rounded-full transition-colors p-0.5 ${state.darkMode ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-600'}">
+              <div class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${state.darkMode ? (state.lang === 'ar' ? '-translate-x-5' : 'translate-x-5') : 'translate-x-0'}"></div>
+            </button>
+          </div>
+          <div class="p-4 flex items-center justify-between">
+            <span class="text-xs font-bold">${t('language_label')}</span>
+            <button onclick="toggleLanguage()" class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold">
+              ${state.lang === 'ar' ? 'English' : 'العربية'}
+            </button>
+          </div>
+          <div class="p-4">
+            <button onclick="resetDemoData()" class="w-full py-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-extrabold hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              ${t('reset_demo')}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleProPlan() {
+      state.isPro = !state.isPro;
+      saveState();
+      renderApp();
+      showToast(state.isPro ? 'تم تفعيل تجربة Pro بنجاح!' : 'تم الرجوع للباقة المجانية', 'teal');
+    }
+
+    function resetDemoData() {
+      const lang = state.lang;
+      const dark = state.darkMode;
+      state = getDefaultState();
+      state.lang = lang;
+      state.darkMode = dark;
+      saveState();
+      renderApp();
+      showToast(t('toast_reset'), 'teal');
+    }
+
+    function exportData(format) {
+      let content = '';
+      let mime = 'application/json';
+      let filename = `damanak-backup-${TODAY_STR}.json`;
+
+      if (format === 'json') {
+        content = JSON.stringify({ vaultItems: state.vaultItems, installments: state.installments }, null, 2);
+      } else {
+        mime = 'text/csv;charset=utf-8;';
+        filename = `damanak-vault-${TODAY_STR}.csv`;
+        const header = 'Title,Merchant,Category,Price,Currency,PurchaseDate,WarrantyEndDate\n';
+        const rows = state.vaultItems.map(v =>
+          `"${(v.title || '').replace(/"/g, '""')}","${(v.merchant_name || '').replace(/"/g, '""')}","${v.category}",${v.price},"${v.currency}","${v.purchase_date}","${v.warranty_end_date}"`
+        ).join('\n');
+        content = '\uFEFF' + header + rows; // UTF-8 BOM for Arabic in Excel
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t('toast_saved'), 'teal');
+    }
+
+    // =========================================================================
+    // 7. MODALS: VAULT DETAIL & CONFIRM DELETE
+    // =========================================================================
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function openVaultDetail(id) {
+      const item = state.vaultItems.find(v => v.id === id);
+      if (!item) return;
+      const cat = getCategoryMeta(item.category);
+      const status = getWarrantyStatus(item);
+      const linked = state.installments.filter(i => i.vault_item_id === item.id);
+
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] max-h-[88vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up shadow-2xl">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl ${cat.bg} ${cat.color} flex items-center justify-center">
+                <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHTML(item.title)}</h3>
+                <p class="text-[11px] text-slate-500">${escapeHTML(item.merchant_name)}</p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+              <div class="text-[10px] text-slate-400">${t('field_price')}</div>
+              <div class="font-extrabold mt-0.5">${formatMoney(item.price, item.currency)}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+              <div class="text-[10px] text-slate-400">${t('field_warranty_end')}</div>
+              <div class="font-extrabold mt-0.5">${item.warranty_end_date || '-'}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+              <div class="text-[10px] text-slate-400">${t('field_purchase_date')}</div>
+              <div class="font-bold mt-0.5">${item.purchase_date}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
+              <div class="text-[10px] text-slate-400">${t('field_warranty_months')}</div>
+              <div class="font-bold mt-0.5">${item.warranty_months} ${t('months_short')}</div>
+            </div>
+          </div>
+
+          ${item.notes ? `
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div class="text-[10px] font-bold text-slate-400 mb-1">${t('field_notes')}</div>
+              ${escapeHTML(item.notes)}
+            </div>
+          ` : ''}
+
+          <!-- Dual Documents Section: Warranty Certificate + Purchase Invoice -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                <i data-lucide="images" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                ${t('docs_images_section')}
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                ${(item.image_data ? 1 : 0) + (item.invoice_image_data ? 1 : 0)} / 2
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- Card 1: Warranty Certificate Photo -->
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 overflow-hidden flex flex-col">
+                <div class="px-2.5 py-1.5 bg-teal-50 dark:bg-teal-900/30 border-b border-slate-200/70 dark:border-slate-700 flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold text-teal-700 dark:text-teal-300 flex items-center gap-1 truncate">
+                    <i data-lucide="shield-check" class="w-3 h-3 shrink-0"></i>
+                    ${t('warranty_photo_label')}
+                  </span>
+                </div>
+                ${item.image_data ? `
+                  <div onclick="openLightbox('${item.id}', 'warranty')" class="cursor-zoom-in group relative h-36 bg-slate-100 dark:bg-slate-950 flex items-center justify-center overflow-hidden">
+                    <img src="${item.image_data}" alt="${t('warranty_photo_label')}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" />
+                    <div class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-lg bg-slate-900/75 text-white text-[9px] font-bold flex items-center gap-1 backdrop-blur-xs">
+                      <i data-lucide="maximize-2" class="w-2.5 h-2.5"></i>
+                      ${t('tap_to_zoom')}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="h-36 p-3 flex flex-col items-center justify-center text-center gap-2">
+                    <i data-lucide="shield-plus" class="w-5 h-5 text-slate-400"></i>
+                    <span class="text-[10px] font-bold text-slate-400">${t('no_warranty_img')}</span>
+                    <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold transition-all active:scale-95">
+                      <span>${t('quick_attach_warranty')}</span>
+                      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'warranty')" />
+                    </label>
+                  </div>
+                `}
+              </div>
+
+              <!-- Card 2: Purchase Invoice Photo -->
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 overflow-hidden flex flex-col">
+                <div class="px-2.5 py-1.5 bg-amber-50 dark:bg-amber-900/30 border-b border-slate-200/70 dark:border-slate-700 flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1 truncate">
+                    <i data-lucide="receipt" class="w-3 h-3 shrink-0"></i>
+                    ${t('invoice_photo_label')}
+                  </span>
+                </div>
+                ${item.invoice_image_data ? `
+                  <div onclick="openLightbox('${item.id}', 'invoice')" class="cursor-zoom-in group relative h-36 bg-slate-100 dark:bg-slate-950 flex items-center justify-center overflow-hidden">
+                    <img src="${item.invoice_image_data}" alt="${t('invoice_photo_label')}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" />
+                    <div class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-lg bg-slate-900/75 text-white text-[9px] font-bold flex items-center gap-1 backdrop-blur-xs">
+                      <i data-lucide="maximize-2" class="w-2.5 h-2.5"></i>
+                      ${t('tap_to_zoom')}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="h-36 p-3 flex flex-col items-center justify-center text-center gap-2">
+                    <i data-lucide="file-plus-2" class="w-5 h-5 text-slate-400"></i>
+                    <span class="text-[10px] font-bold text-slate-400">${t('no_invoice_img')}</span>
+                    <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-extrabold transition-all active:scale-95">
+                      <span>${t('quick_attach_invoice')}</span>
+                      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'invoice')" />
+                    </label>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+
+          ${linked.length > 0 ? `
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-extrabold text-slate-500">${t('linked_installments')}</div>
+              ${linked.map(li => `
+                <div class="p-3 rounded-2xl bg-teal-50 dark:bg-teal-900/20 border border-teal-200/70 dark:border-teal-800 flex items-center justify-between text-xs">
+                  <span class="font-bold">${escapeHTML(li.title)} (${li.paid_count}/${li.total_count})</span>
+                  <span class="font-extrabold text-teal-700 dark:text-teal-300">${formatMoney(li.installment_amount, li.currency)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="flex gap-2 pt-2">
+            <button onclick="openEditVault('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm shadow-teal-600/20">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              ${t('edit_btn')}
+            </button>
+            <button onclick="confirmDelete('vault', '${item.id}')" class="px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-extrabold">
+              ${t('delete_btn')}
+            </button>
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold">
+              ${t('close_btn')}
+            </button>
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    async function quickAttachDocImage(event, itemId, docType = 'warranty') {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const { dataUrl } = await compressImageToBase64(file, 950, 0.75);
+        const idx = state.vaultItems.findIndex(v => v.id === itemId);
+        if (idx !== -1) {
+          if (docType === 'invoice') {
+            state.vaultItems[idx].invoice_image_data = dataUrl;
+          } else {
+            state.vaultItems[idx].image_data = dataUrl;
+          }
+          saveState();
+          renderApp();
+          openVaultDetail(itemId);
+          showToast(docType === 'invoice' ? t('invoice_attached_success') : t('warranty_attached_success'), 'teal');
+        }
+      } catch (e) {
+        showToast('تعذّر إرفاق الصورة', 'amber');
+      }
+    }
+
+    // =========================================================================
+    // 7B. INTERACTIVE IMAGE LIGHTBOX (ZOOM, ROTATE, SWITCH DOC, DOWNLOAD, ESC)
+    // =========================================================================
+    let lbZoom = 1;
+    let lbRotation = 0;
+    let lbImageUrl = null;
+    let lbTitle = '';
+    let lbItemId = null;
+    let lbDocType = 'warranty';
+
+    function openLightbox(itemId, docType = 'warranty') {
+      const item = state.vaultItems.find(v => v.id === itemId);
+      if (!item) return;
+      const imgUrl = docType === 'invoice' ? item.invoice_image_data : item.image_data;
+      if (!imgUrl) return;
+
+      lbItemId = itemId;
+      lbDocType = docType;
+      lbZoom = 1;
+      lbRotation = 0;
+      lbImageUrl = imgUrl;
+      lbTitle = `${item.title || 'document'} - ${docType === 'invoice' ? t('invoice_photo_label') : t('warranty_photo_label')}`;
+      const hasBoth = Boolean(item.image_data && item.invoice_image_data);
+
+      const root = document.getElementById('lightbox-root');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between gap-2 px-4 py-3 bg-slate-900/85 border-b border-white/10 text-white shrink-0">
+          <div class="text-xs font-extrabold truncate flex-1">${escapeHTML(lbTitle)}</div>
+          ${hasBoth ? `
+            <div class="flex items-center gap-1 bg-white/10 p-0.5 rounded-xl shrink-0">
+              <button onclick="openLightbox('${item.id}', 'warranty')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-colors ${docType === 'warranty' ? 'bg-teal-500 text-white' : 'text-slate-300 hover:text-white'}">
+                ${t('warranty_photo_label')}
+              </button>
+              <button onclick="openLightbox('${item.id}', 'invoice')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-colors ${docType === 'invoice' ? 'bg-amber-500 text-white' : 'text-slate-300 hover:text-white'}">
+                ${t('invoice_photo_label')}
+              </button>
+            </div>
+          ` : ''}
+          <button onclick="closeLightbox()" aria-label="Close" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Image Stage (click outside image closes) -->
+        <div onclick="if(event.target === this) closeLightbox()" class="flex-1 overflow-auto flex items-center justify-center p-4">
+          <img
+            id="lightbox-img"
+            src="${lbImageUrl}"
+            alt="${escapeHTML(lbTitle)}"
+            class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-2xl transition-transform duration-200 ease-out"
+            style="transform: scale(1) rotate(0deg);"
+          />
+        </div>
+
+        <!-- Bottom Controls Bar -->
+        <div class="px-4 py-3.5 bg-slate-900/90 border-t border-white/10 flex items-center justify-center gap-2 flex-wrap shrink-0">
+          <button onclick="adjustLightboxZoom(-0.25)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1">
+            <i data-lucide="zoom-out" class="w-4 h-4"></i>
+          </button>
+          <button onclick="resetLightboxTransform()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">
+            <span id="lb-zoom-label">100%</span>
+          </button>
+          <button onclick="adjustLightboxZoom(0.25)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          </button>
+          <button onclick="rotateLightbox()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+            <span>${t('rotate_image')}</span>
+          </button>
+          <button onclick="downloadLightboxImage()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>${t('download_image')}</span>
+          </button>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function closeLightbox() {
+      const root = document.getElementById('lightbox-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function updateLightboxTransform() {
+      const img = document.getElementById('lightbox-img');
+      const label = document.getElementById('lb-zoom-label');
+      if (img) img.style.transform = `scale(${lbZoom}) rotate(${lbRotation}deg)`;
+      if (label) label.textContent = `${Math.round(lbZoom * 100)}%`;
+    }
+
+    function adjustLightboxZoom(delta) {
+      lbZoom = Math.max(0.5, Math.min(3, +(lbZoom + delta).toFixed(2)));
+      updateLightboxTransform();
+    }
+
+    function rotateLightbox() {
+      lbRotation = (lbRotation + 90) % 360;
+      updateLightboxTransform();
+    }
+
+    function resetLightboxTransform() {
+      lbZoom = 1;
+      lbRotation = 0;
+      updateLightboxTransform();
+    }
+
+    function downloadLightboxImage() {
+      if (!lbImageUrl) return;
+      const a = document.createElement('a');
+      a.href = lbImageUrl;
+      a.download = `damanak-${lbTitle.replace(/\s+/g, '-')}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const lb = document.getElementById('lightbox-root');
+        if (lb && !lb.classList.contains('hidden')) closeLightbox();
+      }
+    });
+
+    function confirmDelete(type, id) {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="w-full max-w-[360px] mx-4 bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-4 animate-fade-in shadow-2xl">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${t('confirm_delete_title')}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${t('confirm_delete_msg')}</p>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">${t('cancel_btn')}</button>
+            <button onclick="executeDelete('${type}', '${id}')" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-extrabold">${t('delete_btn')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function executeDelete(type, id) {
+      if (type === 'vault') {
+        state.vaultItems = state.vaultItems.filter(v => v.id !== id);
+      } else {
+        state.installments = state.installments.filter(i => i.id !== id);
+      }
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(t('toast_deleted'), 'red');
+    }
+
+    // =========================================================================
+    // 8. SMART ADD & EDIT MODAL (AI RECEIPT SCANNER + MANUAL VAULT + INSTALLMENT)
+    // =========================================================================
+    let modalMode = 'ai';
+    let tempWarrantyDataUrl = null;
+    let tempInvoiceDataUrl = null;
+    let tempPrefill = null;
+    let editingVaultId = null;
+    let editingInstallmentId = null;
+
+    function openAddModal(mode = 'ai', prefill = null) {
+      editingVaultId = null;
+      editingInstallmentId = null;
+      modalMode = mode;
+      tempPrefill = prefill;
+      if (!prefill) {
+        tempWarrantyDataUrl = null;
+        tempInvoiceDataUrl = null;
+      }
+
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      renderAddModalContent();
+    }
+
+    function openEditVault(id) {
+      const item = state.vaultItems.find(v => v.id === id);
+      if (!item) return;
+      editingVaultId = id;
+      editingInstallmentId = null;
+      modalMode = 'manual';
+      tempPrefill = { ...item };
+      tempWarrantyDataUrl = item.image_data || null;
+      tempInvoiceDataUrl = item.invoice_image_data || null;
+
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      renderAddModalContent();
+    }
+
+    function openEditInstallment(id) {
+      const inst = state.installments.find(i => i.id === id);
+      if (!inst) return;
+      editingInstallmentId = id;
+      editingVaultId = null;
+      modalMode = 'installment';
+      tempPrefill = { ...inst };
+
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      renderAddModalContent();
+    }
+
+    function renderAddModalContent() {
+      const root = document.getElementById('modal-root');
+      const remainingAI = Math.max(0, FREE_AI_LIMIT - state.aiScansUsed);
+      const isQuotaReached = !state.isPro && remainingAI <= 0;
+      const isEditing = Boolean(editingVaultId || editingInstallmentId);
+      const modalTitle = editingVaultId
+        ? t('edit_vault_title')
+        : editingInstallmentId
+          ? t('edit_inst_title')
+          : t('add_modal_title');
+
+      root.innerHTML = `
+        <div class="w-full max-w-[430px] max-h-[90vh] overflow-y-auto no-scrollbar bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up shadow-2xl">
+          <!-- Modal Header -->
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">${modalTitle}</h2>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          ${!isEditing ? `
+          <!-- Mode Switcher Tabs -->
+          <div class="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+            <button onclick="modalMode='ai'; renderAddModalContent();" class="py-2 rounded-xl text-[11px] font-extrabold transition-all ${modalMode === 'ai' ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-xs' : 'text-slate-500'}">
+              ✨ ${t('tab_ai')}
+            </button>
+            <button onclick="modalMode='manual'; renderAddModalContent();" class="py-2 rounded-xl text-[11px] font-extrabold transition-all ${modalMode === 'manual' ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-xs' : 'text-slate-500'}">
+              ${t('tab_manual')}
+            </button>
+            <button onclick="modalMode='installment'; renderAddModalContent();" class="py-2 rounded-xl text-[11px] font-extrabold transition-all ${modalMode === 'installment' ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-300 shadow-xs' : 'text-slate-500'}">
+              ${t('tab_inst')}
+            </button>
+          </div>
+          ` : ''}
+
+          <!-- Tab Content -->
+          <div id="add-modal-body">
+            ${modalMode === 'ai' ? renderAiScanTab(isQuotaReached, remainingAI) : ''}
+            ${modalMode === 'manual' ? renderManualVaultForm() : ''}
+            ${modalMode === 'installment' ? renderInstallmentForm() : ''}
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    function renderAiScanTab(isQuotaReached, remainingAI) {
+      if (isQuotaReached) {
+        return `
+          <div class="rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-5 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+              <i data-lucide="crown" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${t('ai_paywall_title')}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${t('ai_paywall_desc')}</p>
+            <button onclick="state.isPro=true; saveState(); renderAddModalContent(); renderApp();" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-extrabold shadow-md">
+              ${t('ai_activate_pro')}
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between text-[11px] font-bold px-1">
+            <span class="text-slate-500">Gemini Vision AI</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300">
+              ${state.isPro ? t('ai_unlimited') : `${remainingAI} / ${FREE_AI_LIMIT} ${t('ai_quota_left')}`}
+            </span>
+          </div>
+
+          <label class="block cursor-pointer rounded-3xl border-2 border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/30 p-6 text-center hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors">
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
+            <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md shadow-teal-600/25">
+              <i data-lucide="camera" class="w-6 h-6"></i>
+            </div>
+            <div class="text-xs font-extrabold text-slate-900 dark:text-white">${t('ai_upload_title')}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${t('ai_upload_desc')}</div>
+          </label>
+
+          <div id="ai-loading-box" class="hidden rounded-2xl bg-slate-100 dark:bg-slate-800 p-4 flex items-center justify-center gap-3 text-xs font-bold text-teal-700 dark:text-teal-300">
+            <div class="w-5 h-5 border-2 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
+            <span>${t('ai_analyzing')}</span>
+          </div>
+
+          <button onclick="simulateDemoAiScan()" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+            ${t('ai_simulate_btn')}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderManualVaultForm() {
+      const p = tempPrefill || {};
+      const purchaseDate = p.purchase_date || TODAY_STR;
+      const warrantyMonths = p.warranty_months !== undefined ? p.warranty_months : 12;
+      const endDate = p.warranty_end_date || addMonths(purchaseDate, warrantyMonths);
+
+      return `
+        <form onsubmit="submitManualVault(event)" class="space-y-3 text-xs">
+          <!-- Dual Photo Uploaders: Warranty Certificate & Purchase Invoice -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Slot 1: Warranty Certificate -->
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-2 space-y-2 flex flex-col justify-between">
+              <div class="text-[10px] font-extrabold text-teal-700 dark:text-teal-300 flex items-center gap-1">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span>${t('warranty_photo_label')}</span>
+              </div>
+              ${tempWarrantyDataUrl ? `
+                <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950 h-24">
+                  <img src="${tempWarrantyDataUrl}" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex gap-1">
+                  <label class="flex-1 cursor-pointer py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-center font-bold text-[10px]">
+                    <span>${t('replace_photo')}</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleManualPhotoChange(event, 'warranty')" />
+                  </label>
+                  <button type="button" onclick="removeManualPhoto('warranty')" class="px-2 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold text-[10px]">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              ` : `
+                <label class="flex-1 min-h-[104px] flex flex-col items-center justify-center gap-1.5 cursor-pointer rounded-xl border border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/20 hover:bg-teal-50 dark:hover:bg-teal-950/40 p-2 text-center font-bold text-[10px] text-teal-700 dark:text-teal-300">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                  <span>${t('add_warranty_photo')}</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleManualPhotoChange(event, 'warranty')" />
+                </label>
+              `}
+            </div>
+
+            <!-- Slot 2: Purchase Invoice -->
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-2 space-y-2 flex flex-col justify-between">
+              <div class="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                <span>${t('invoice_photo_label')}</span>
+              </div>
+              ${tempInvoiceDataUrl ? `
+                <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950 h-24">
+                  <img src="${tempInvoiceDataUrl}" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex gap-1">
+                  <label class="flex-1 cursor-pointer py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-center font-bold text-[10px]">
+                    <span>${t('replace_photo')}</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleManualPhotoChange(event, 'invoice')" />
+                  </label>
+                  <button type="button" onclick="removeManualPhoto('invoice')" class="px-2 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold text-[10px]">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              ` : `
+                <label class="flex-1 min-h-[104px] flex flex-col items-center justify-center gap-1.5 cursor-pointer rounded-xl border border-dashed border-amber-400/70 dark:border-amber-700 bg-amber-50/40 dark:bg-amber-950/20 hover:bg-amber-50 dark:hover:bg-amber-950/40 p-2 text-center font-bold text-[10px] text-amber-700 dark:text-amber-300">
+                  <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                  <span>${t('add_invoice_photo')}</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleManualPhotoChange(event, 'invoice')" />
+                </label>
+              `}
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">${t('field_title')} *</label>
+            <input name="title" required value="${escapeHTML(p.title || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-teal-500 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">${t('field_merchant')}</label>
+              <input name="merchant_name" value="${escapeHTML(p.merchant_name || '')}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_type')}</label>
+              <select name="item_type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                ${['warranty','receipt','document'].map(tp => `<option value="${tp}" ${(p.item_type || 'warranty') === tp ? 'selected' : ''}>${t('type_'+tp)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold mb-1">${t('field_category')}</label>
+              <select name="category" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                ${['appliances','electronics','car','medical','other'].map(c => `<option value="${c}" ${p.category === c ? 'selected' : ''}>${t('cat_'+c)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_price')}</label>
+              <input name="price" type="number" step="0.01" value="${p.price !== undefined ? p.price : ''}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_currency')}</label>
+              <select name="currency" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                ${['EGP','SAR','AED','USD'].map(cur => `<option value="${cur}" ${(p.currency || 'EGP') === cur ? 'selected' : ''}>${cur}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">${t('field_purchase_date')}</label>
+              <input id="inp-purchase-date" name="purchase_date" type="date" value="${purchaseDate}" oninput="updateEndDatePreview()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_warranty_months')}</label>
+              <input id="inp-warranty-months" name="warranty_months" type="number" min="0" value="${warrantyMonths}" oninput="updateEndDatePreview()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+          </div>
+
+          <!-- Quick Warranty Duration Pills + Editable End Date -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${[6, 12, 24, 36, 60].map(m => `
+              <button type="button" onclick="document.getElementById('inp-warranty-months').value=${m}; updateEndDatePreview();" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-100 dark:hover:bg-teal-900/40 text-[11px] font-bold">
+                ${m} ${t('months_short')}
+              </button>
+            `).join('')}
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">${t('field_warranty_end')}</label>
+            <input id="inp-warranty-end-date" name="warranty_end_date" type="date" value="${endDate}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none font-bold text-teal-700 dark:text-teal-300" />
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">${t('field_notes')}</label>
+            <textarea name="notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">${escapeHTML(p.notes || '')}</textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold shadow-md shadow-teal-600/20">
+            ${editingVaultId ? t('save_changes_btn') : t('save_btn')}
+          </button>
+        </form>
+      `;
+    }
+
+    function captureVaultFormDraft(form) {
+      if (!form) return;
+      const fd = new FormData(form);
+      tempPrefill = {
+        ...tempPrefill,
+        title: fd.get('title'),
+        merchant_name: fd.get('merchant_name'),
+        item_type: fd.get('item_type'),
+        category: fd.get('category'),
+        price: fd.get('price'),
+        currency: fd.get('currency'),
+        purchase_date: fd.get('purchase_date'),
+        warranty_months: Number(fd.get('warranty_months') || 0),
+        warranty_end_date: fd.get('warranty_end_date'),
+        notes: fd.get('notes')
+      };
+    }
+
+    async function handleManualPhotoChange(event, slot = 'warranty') {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        captureVaultFormDraft(event.target.closest('form'));
+        const { dataUrl } = await compressImageToBase64(file, 900, 0.72);
+        if (slot === 'invoice') tempInvoiceDataUrl = dataUrl;
+        else tempWarrantyDataUrl = dataUrl;
+        renderAddModalContent();
+      } catch (e) {
+        showToast('تعذّر تحميل الصورة', 'amber');
+      }
+    }
+
+    function removeManualPhoto(slot = 'warranty') {
+      captureVaultFormDraft(document.querySelector('#add-modal-body form'));
+      if (slot === 'invoice') tempInvoiceDataUrl = null;
+      else tempWarrantyDataUrl = null;
+      renderAddModalContent();
+    }
+
+    function updateEndDatePreview() {
+      const pd = document.getElementById('inp-purchase-date')?.value || TODAY_STR;
+      const wm = document.getElementById('inp-warranty-months')?.value || 0;
+      const endInput = document.getElementById('inp-warranty-end-date');
+      if (endInput) endInput.value = addMonths(pd, wm);
+    }
+
+    function submitManualVault(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const purchase_date = fd.get('purchase_date') || TODAY_STR;
+      const warranty_months = Number(fd.get('warranty_months') || 0);
+      const warranty_end_date = fd.get('warranty_end_date') || addMonths(purchase_date, warranty_months);
+
+      const itemPayload = {
+        title: fd.get('title'),
+        merchant_name: fd.get('merchant_name') || '-',
+        category: fd.get('category') || 'other',
+        item_type: fd.get('item_type') || 'warranty',
+        purchase_date,
+        price: Number(fd.get('price') || 0),
+        currency: fd.get('currency') || 'EGP',
+        warranty_months,
+        warranty_end_date,
+        image_data: tempWarrantyDataUrl,
+        invoice_image_data: tempInvoiceDataUrl,
+        notes: fd.get('notes') || ''
+      };
+
+      if (editingVaultId) {
+        const idx = state.vaultItems.findIndex(v => v.id === editingVaultId);
+        if (idx !== -1) {
+          state.vaultItems[idx] = { ...state.vaultItems[idx], ...itemPayload };
+        }
+        editingVaultId = null;
+        saveState();
+        closeModal();
+        renderApp();
+        showToast(t('toast_updated'), 'teal');
+      } else {
+        state.vaultItems.unshift({ id: 'v-' + Date.now(), ...itemPayload });
+        saveState();
+        closeModal();
+        state.activeTab = 'vault';
+        renderApp();
+        showToast(t('toast_saved'), 'teal');
+      }
+    }
+
+    function renderInstallmentForm() {
+      const p = editingInstallmentId ? (tempPrefill || {}) : {};
+      return `
+        <form onsubmit="submitInstallment(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold mb-1">${t('field_title')} *</label>
+            <input name="title" required value="${escapeHTML(p.title || '')}" placeholder="مثال: قسط شاشة تلفزيون" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">${t('field_provider')}</label>
+              <input name="provider_name" required value="${escapeHTML(p.provider_name || '')}" placeholder="فاليو / بنك / سهولة" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_inst_amount')} *</label>
+              <input name="installment_amount" type="number" required value="${p.installment_amount !== undefined ? p.installment_amount : ''}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">${t('field_total_count')} *</label>
+              <input name="total_count" type="number" min="1" value="${p.total_count !== undefined ? p.total_count : 12}" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_paid_count')}</label>
+              <input name="paid_count" type="number" min="0" value="${p.paid_count !== undefined ? p.paid_count : 0}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">${t('field_frequency')}</label>
+              <select name="frequency" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                ${['monthly','weekly','quarterly','yearly'].map(f => `<option value="${f}" ${(p.frequency || 'monthly') === f ? 'selected' : ''}>${t('freq_'+f)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_next_due')}</label>
+              <input name="next_due_date" type="date" value="${p.next_due_date || advanceDateByFrequency(TODAY_STR, 'monthly')}" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">${t('field_link_vault')}</label>
+            <select name="vault_item_id" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+              <option value="">--</option>
+              ${state.vaultItems.map(v => `<option value="${v.id}" ${p.vault_item_id === v.id ? 'selected' : ''}>${escapeHTML(v.title)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">${t('field_notes')}</label>
+            <textarea name="notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">${escapeHTML(p.notes || '')}</textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold shadow-md shadow-teal-600/20">
+            ${editingInstallmentId ? t('save_changes_btn') : t('save_inst_btn')}
+          </button>
+        </form>
+      `;
+    }
+
+    function submitInstallment(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const total = Math.max(1, Number(fd.get('total_count') || 12));
+      const paid = Math.max(0, Math.min(total, Number(fd.get('paid_count') || 0)));
+      const instPayload = {
+        vault_item_id: fd.get('vault_item_id') || '',
+        title: fd.get('title'),
+        provider_name: fd.get('provider_name') || '-',
+        installment_amount: Number(fd.get('installment_amount') || 0),
+        currency: 'EGP',
+        total_count: total,
+        paid_count: paid,
+        next_due_date: fd.get('next_due_date') || advanceDateByFrequency(TODAY_STR, 'monthly'),
+        frequency: fd.get('frequency') || 'monthly',
+        status: paid >= total ? 'completed' : 'active',
+        notes: fd.get('notes') || ''
+      };
+
+      if (editingInstallmentId) {
+        const idx = state.installments.findIndex(i => i.id === editingInstallmentId);
+        if (idx !== -1) {
+          state.installments[idx] = { ...state.installments[idx], ...instPayload };
+        }
+        editingInstallmentId = null;
+        saveState();
+        closeModal();
+        renderApp();
+        showToast(t('toast_updated'), 'teal');
+      } else {
+        state.installments.unshift({ id: 'i-' + Date.now(), ...instPayload });
+        saveState();
+        closeModal();
+        state.activeTab = 'installments';
+        renderApp();
+        showToast(t('toast_saved'), 'teal');
+      }
+    }
+
+    async function handleReceiptUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const loadingBox = document.getElementById('ai-loading-box');
+      if (loadingBox) loadingBox.classList.remove('hidden');
+
+      try {
+        const { dataUrl, base64 } = await compressImageToBase64(file, 1000, 0.75);
+        tempInvoiceDataUrl = dataUrl;
+        const extracted = await callGeminiVisionOCR(base64);
+        state.aiScansUsed += 1;
+        saveState();
+        tempPrefill = {
+          title: extracted.title || '',
+          merchant_name: extracted.merchant_name || '',
+          category: ['appliances', 'electronics', 'car', 'medical', 'other'].includes(extracted.category) ? extracted.category : 'other',
+          purchase_date: extracted.purchase_date || TODAY_STR,
+          price: extracted.price || 0,
+          currency: extracted.currency || 'EGP',
+          warranty_months: extracted.warranty_months || 12,
+          notes: extracted.notes || ''
+        };
+        modalMode = 'manual';
+        renderAddModalContent();
+        showToast('تم قراءة الفاتورة بالذكاء الاصطناعي بنجاح ✨', 'teal');
+      } catch (e) {
+        if (loadingBox) loadingBox.classList.add('hidden');
+        // Still keep the uploaded photo attached and switch to manual form so user isn't blocked
+        modalMode = 'manual';
+        renderAddModalContent();
+        showToast('تم إرفاق الصورة — يمكنك إدخال البيانات يدوياً', 'amber');
+      }
+    }
+
+    async function callGeminiVisionOCR(base64Image) {
+      const apiKey = ""; // Provided automatically at runtime
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{
+          role: 'user',
+          parts: [
+            { text: 'Extract receipt or warranty details from this image. Return JSON with title, merchant_name, category (appliances|electronics|car|medical|other), purchase_date (YYYY-MM-DD), price (number), currency (EGP|SAR|AED|USD), warranty_months (integer, default 12 if not mentioned), and notes.' },
+            { inlineData: { mimeType: 'image/jpeg', data: base64Image } }
+          ]
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              merchant_name: { type: 'STRING' },
+              category: { type: 'STRING' },
+              purchase_date: { type: 'STRING' },
+              price: { type: 'NUMBER' },
+              currency: { type: 'STRING' },
+              warranty_months: { type: 'INTEGER' },
+              notes: { type: 'STRING' }
+            }
+          }
+        }
+      };
+
+      // Exponential backoff retry (up to 3 attempts)
+      let delay = 1000;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return JSON.parse(text);
+        }
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+      throw new Error('OCR failed');
+    }
+
+    function simulateDemoAiScan() {
+      const loadingBox = document.getElementById('ai-loading-box');
+      if (loadingBox) loadingBox.classList.remove('hidden');
+
+      setTimeout(() => {
+        state.aiScansUsed += 1;
+        saveState();
+        tempInvoiceDataUrl = generateSampleReceiptImage({
+          store: 'كارفور مصر - Carrefour',
+          title: 'شاشة سمارت 55 بوصة 4K',
+          price: '18,999 ج.م',
+          date: TODAY_STR,
+          warranty: '24 شهر',
+          serial: '554K99',
+          accent: '#0284c7',
+          docType: 'invoice'
+        });
+        tempWarrantyDataUrl = generateSampleReceiptImage({
+          store: 'كارفور مصر - Carrefour',
+          title: 'شاشة سمارت 55 بوصة 4K',
+          price: '18,999 ج.م',
+          date: TODAY_STR,
+          warranty: '24 شهر (سنتين)',
+          serial: 'CRF-TV55-4K99',
+          accent: '#0d9488',
+          docType: 'warranty'
+        });
+        tempPrefill = {
+          title: 'شاشة سمارت 55 بوصة 4K',
+          merchant_name: 'كارفور مصر',
+          category: 'appliances',
+          purchase_date: TODAY_STR,
+          price: 18999,
+          currency: 'EGP',
+          warranty_months: 24,
+          notes: 'تم استخراج البيانات تجريبياً - ضمان سنتين شامل'
+        };
+        modalMode = 'manual';
+        renderAddModalContent();
+        showToast('تم مسح الفاتورة التجريبية بنجاح ✨', 'teal');
+      }, 900);
+    }
+
+    // =========================================================================
+    // 9. PWA ENGINE (DYNAMIC ICON, MANIFEST, INSTALL PROMPT, SHARE & OFFLINE)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function isRunningStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function generateAppIconDataUrl(size = 512) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Rounded Teal Gradient Background
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#14b8a6');
+        grad.addColorStop(1, '#0f766e');
+        const radius = size * 0.22;
+
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Shield Outline
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = size * 0.065;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size * 0.18);
+        ctx.lineTo(size * 0.78, size * 0.29);
+        ctx.lineTo(size * 0.78, size * 0.52);
+        ctx.quadraticCurveTo(size * 0.78, size * 0.73, size * 0.5, size * 0.83);
+        ctx.quadraticCurveTo(size * 0.22, size * 0.73, size * 0.22, size * 0.52);
+        ctx.lineTo(size * 0.22, size * 0.29);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Checkmark inside shield
+        ctx.beginPath();
+        ctx.moveTo(size * 0.37, size * 0.51);
+        ctx.lineTo(size * 0.47, size * 0.61);
+        ctx.lineTo(size * 0.65, size * 0.42);
+        ctx.stroke();
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function initPWA() {
+      try {
+        const icon192 = generateAppIconDataUrl(192);
+        const icon512 = generateAppIconDataUrl(512);
+
+        const fav = document.getElementById('pwa-icon');
+        const appleIcon = document.getElementById('pwa-apple-icon');
+        if (fav && icon192) fav.href = icon192;
+        if (appleIcon && icon512) appleIcon.href = icon512;
+
+        // Build Web App Manifest dynamically so single-file Netlify Drop works as installable PWA
+        const manifestObj = {
+          name: 'ضمانك | Damanak',
+          short_name: 'ضمانك',
+          description: 'خزنة الضمانات والفواتير والأقساط الذكية',
+          start_url: window.location.href.split('#')[0],
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0f172a',
+          theme_color: '#0d9488',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {
+        // Silent fallback if browser restricts dynamic manifest
+      }
+
+      // Capture native install prompt on Chrome/Android/Edge
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePWAInstallUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        updatePWAInstallUI();
+        renderApp();
+        showToast(t('pwa_installed_badge'), 'teal');
+      });
+
+      // Online / Offline indicator
+      const updateNetworkStatus = () => {
+        const banner = document.getElementById('offline-banner');
+        if (banner) banner.classList.toggle('hidden', navigator.onLine);
+      };
+      window.addEventListener('online', updateNetworkStatus);
+      window.addEventListener('offline', updateNetworkStatus);
+      updateNetworkStatus();
+    }
+
+    function updatePWAInstallUI() {
+      const headerBtn = document.getElementById('btn-pwa-install');
+      if (headerBtn) {
+        headerBtn.classList.toggle('hidden', isRunningStandalone());
+      }
+    }
+
+    function dismissInstallBanner() {
+      state.dismissedInstallBanner = true;
+      saveState();
+      renderApp();
+    }
+
+    async function triggerPWAInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          updatePWAInstallUI();
+        }
+      } else {
+        openInstallGuideModal();
+      }
+    }
+
+    function openInstallGuideModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      root.innerHTML = `
+        <div class="w-full max-w-[400px] mx-3 bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-4 animate-slide-up shadow-2xl">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center shadow-md">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${t('pwa_modal_title')}</h3>
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <!-- iPhone Guide -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+              <div class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <i data-lucide="smartphone" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                <span>${t('pwa_ios_title')}</span>
+              </div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${t('pwa_ios_step1')}</p>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${t('pwa_ios_step2')}</p>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${t('pwa_ios_step3')}</p>
+            </div>
+
+            <!-- Android Guide -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+              <div class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <i data-lucide="chrome" class="w-4 h-4 text-amber-500"></i>
+                <span>${t('pwa_android_title')}</span>
+              </div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${t('pwa_android_step1')}</p>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${t('pwa_android_step2')}</p>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${t('pwa_android_step3')}</p>
+            </div>
+          </div>
+
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold">
+            ${t('close_btn')}
+          </button>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    async function shareAppLink() {
+      const shareUrl = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: t('brand'),
+            text: t('pwa_share_text'),
+            url: shareUrl
+          });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      // Fallback copy using execCommand for iframe compatibility
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(t('pwa_copied'), 'teal');
+      } catch (e) {
+        showToast(shareUrl, 'amber');
+      }
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        initPWA();
+        renderApp();
+      } catch (e) {
+        console.error('Init error:', e);
+      }
+    });
+  </script>
+</body>
+</html>
