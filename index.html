@@ -102,7 +102,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
-            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v6</span>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v8</span>
             <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">خزنة الضمانات والأقساط</p>
@@ -240,7 +240,7 @@
         expired: 'منتهي',
         overdue: 'متأخر',
         today: 'اليوم',
-        search_placeholder: 'ابحث باسم المنتج أو المحل...',
+        search_placeholder: 'ابحث باسم المنتج أو المحل أو التوكيل...',
         cat_all: 'الكل',
         cat_appliances: 'أجهزة منزلية',
         cat_electronics: 'إلكترونيات',
@@ -289,7 +289,29 @@
         field_warranty_end: 'ينتهي الضمان في:',
         field_notes: 'ملاحظات / سيريال نمبر',
         field_photo: 'صورة الفاتورة (اختياري)',
+        service_center_section: 'بيانات التوكيل / مركز الصيانة',
+        field_service_name: 'اسم التوكيل / مركز الصيانة',
+        field_service_phone: 'رقم التليفون / الخط الساخن',
+        field_service_address: 'عنوان التوكيل / الفرع',
+        field_service_website: 'الموقع الإلكتروني أو رابط الخريطة',
+        call_service_btn: 'اتصال',
+        open_map_btn: 'الخريطة',
+        open_website_btn: 'الموقع',
+        copy_phone_btn: 'نسخ',
+        phone_copied_toast: 'تم نسخ رقم التوكيل بنجاح ✓',
+        service_placeholder_name: 'مثال: صيانة العربي جروب / راية',
+        service_placeholder_phone: 'مثال: 19319 أو 010...',
+        service_placeholder_address: 'المدينة، الشارع، أقرب علامة مميزة',
+        service_placeholder_website: 'https://... (اختياري)',
         field_provider: 'جهة التقسيط',
+        field_provider_custom: 'اكتب اسم الجهة / البنك',
+        inst_plan_section: 'خطة ومدة التقسيط',
+        field_inst_months: 'عدد شهور التقسيط',
+        inst_custom_months: 'مدة أخرى (مخصصة)',
+        inst_custom_months_label: 'اكتب عدد الشهور',
+        warranty_no_duration: 'بدون ضمان (0 شهر)',
+        warranty_custom_duration: 'مدة أخرى (مخصصة)',
+        months_unit_full: 'شهر',
         field_inst_amount: 'قيمة القسط',
         field_total_count: 'إجمالي عدد الأقساط',
         field_paid_count: 'عدد الأقساط المدفوعة',
@@ -459,7 +481,7 @@
         ai_photo_slot_hint_warranty: 'صُنف المستند كشهادة ضمان وأُرفقت الصورة في خانة الضمان تلقائياً.',
         ai_photo_slot_hint_receipt: 'صُنف المستند كفاتورة شراء وأُرفقت الصورة في خانة الفاتورة تلقائياً.',
         inst_linked_edit_note: 'القسط ده مربوط بالمنتج في الخزنة وسيتم تحديثه تلقائياً.',
-        ai_multi_hint: 'تقدر ترفع فاتورة الشراء وشهادة الضمان معاً (حتى 4 صور) عشان الـ AI يدمج السعر والضمان ويكتشف الكاش أو التقسيط.',
+        ai_multi_hint: 'تقدر ترفع فاتورة الشراء وشهادة الضمان معاً (حتى 4 صور) عشان الـ AI يدمج السعر والضمان والتوكيل ويكتشف الكاش أو التقسيط.',
         ai_queue_title: 'الصور المختارة للتحليل',
         ai_add_more_gallery: 'إضافة من المعرض',
         ai_add_more_camera: 'تصوير أخرى',
@@ -498,7 +520,7 @@
         expired: 'Expired',
         overdue: 'Overdue',
         today: 'Today',
-        search_placeholder: 'Search product or merchant...',
+        search_placeholder: 'Search product, store or service center...',
         cat_all: 'All',
         cat_appliances: 'Appliances',
         cat_electronics: 'Electronics',
@@ -547,7 +569,29 @@
         field_warranty_end: 'Warranty Ends:',
         field_notes: 'Notes / Serial Number',
         field_photo: 'Receipt Photo (Optional)',
+        service_center_section: 'Authorized Service Center',
+        field_service_name: 'Service Center / Agent Name',
+        field_service_phone: 'Phone / Hotline',
+        field_service_address: 'Address / Branch Location',
+        field_service_website: 'Website or Map URL',
+        call_service_btn: 'Call',
+        open_map_btn: 'Map',
+        open_website_btn: 'Website',
+        copy_phone_btn: 'Copy',
+        phone_copied_toast: 'Service phone number copied ✓',
+        service_placeholder_name: 'e.g. Samsung Service Center / Raya',
+        service_placeholder_phone: 'e.g. 16580 or +2010...',
+        service_placeholder_address: 'City, street, landmark',
+        service_placeholder_website: 'https://... (optional)',
         field_provider: 'Installment Provider',
+        field_provider_custom: 'Enter provider / bank name',
+        inst_plan_section: 'Installment Plan & Duration',
+        field_inst_months: 'Installment Duration (Months)',
+        inst_custom_months: 'Other (custom)',
+        inst_custom_months_label: 'Enter months count',
+        warranty_no_duration: 'No warranty (0 mo)',
+        warranty_custom_duration: 'Other (custom)',
+        months_unit_full: 'months',
         field_inst_amount: 'Installment Amount',
         field_total_count: 'Total Installments',
         field_paid_count: 'Already Paid',
@@ -717,7 +761,7 @@
         ai_photo_slot_hint_warranty: 'Detected as warranty certificate — attached to the Warranty slot.',
         ai_photo_slot_hint_receipt: 'Detected as purchase invoice — attached to the Invoice slot.',
         inst_linked_edit_note: 'This installment is linked to the vault item and updates together.',
-        ai_multi_hint: 'Upload both the purchase invoice & warranty certificate together (up to 4 photos) so AI merges price, warranty & cash/installment status.',
+        ai_multi_hint: 'Upload both the purchase invoice & warranty certificate together (up to 4 photos) so AI merges price, warranty, service center & cash/installment status.',
         ai_queue_title: 'Selected Photos',
         ai_add_more_gallery: 'Add from Gallery',
         ai_add_more_camera: 'Snap Another',
@@ -750,6 +794,29 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeTelHref(phone) {
+      const cleaned = String(phone || '').replace(/[^\d+]/g, '');
+      return cleaned ? `tel:${cleaned}` : '';
+    }
+
+    function sanitizeExternalUrl(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '';
+      const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      try {
+        const parsed = new URL(withScheme);
+        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function buildMapsSearchUrl(address, name = '') {
+      const query = [name, address].filter(Boolean).join(' ').trim();
+      if (!query) return '';
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
     }
 
     function formatMoney(amount, currency = 'EGP') {
@@ -1035,6 +1102,10 @@
             currency: 'EGP',
             warranty_months: 60,
             warranty_end_date: '2031-09-15',
+            service_center_name: 'ميراكو كاريير / مركز الصيانة المعتمد',
+            service_center_phone: '19111',
+            service_center_address: 'طريق مصر الإسماعيلية الصحراوي - مدينة العبور',
+            service_center_website: 'https://www.miraco.com.eg',
             image_data: generateSampleReceiptImage({
               store: 'بي تك - B.TECH',
               title: 'تكييف انفرتر 2.25 حصان',
@@ -1068,6 +1139,10 @@
             currency: 'EGP',
             warranty_months: 12,
             warranty_end_date: '2027-01-05',
+            service_center_name: 'توكيل سامسونج المعتمد',
+            service_center_phone: '16580',
+            service_center_address: 'مول العرب - بوابة 2 - السادس من أكتوبر',
+            service_center_website: '',
             image_data: generateSampleReceiptImage({
               store: 'Amazon.eg - أمازون مصر',
               title: 'سماعة لاسلكية أصلية',
@@ -1092,6 +1167,10 @@
             currency: 'EGP',
             warranty_months: 24,
             warranty_end_date: '2027-01-10',
+            service_center_name: 'العربي جروب لخدمة العملاء',
+            service_center_phone: '19319',
+            service_center_address: 'المهندسين - شارع جامعة الدول العربية',
+            service_center_website: '',
             image_data: generateSampleReceiptImage({
               store: '2B Egypt - تو بي',
               title: 'غسالة أطباق ديجيتال',
@@ -1125,6 +1204,10 @@
             currency: 'EGP',
             warranty_months: 6,
             warranty_end_date: '2027-04-20',
+            service_center_name: '',
+            service_center_phone: '',
+            service_center_address: '',
+            service_center_website: '',
             image_data: null,
             invoice_image_data: null,
             notes: 'تغيير سيور وفلاتر وزيت فتيس - ضمان 6 شهور على قطع الغيار'
@@ -1190,8 +1273,8 @@
     let tempPaymentMethod = 'cash';
     let tempReviewSubTab = 'item'; // 'item' | 'inst'
     let tempInstallmentDraft = null;
-    let tempAiMeta = null; // { item_type, payment_method, warranty_months, warranty_explicit, images_analyzed, has_warranty_img, has_invoice_img }
-    let tempAiImages = []; // Array of { id, dataUrl, base64, mimeType }
+    let tempAiMeta = null;
+    let tempAiImages = [];
     let isAiAnalyzing = false;
     const MAX_AI_IMAGES = 4;
     let deferredInstallPrompt = null;
@@ -1210,18 +1293,24 @@
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
         const merged = { ...defaults, ...parsed };
-        // Backfill sample warranty & invoice images for pre-loaded demo items from earlier versions
         if (Array.isArray(merged.vaultItems)) {
           const defaultMap = Object.fromEntries(defaults.vaultItems.map(i => [i.id, i]));
           merged.vaultItems = merged.vaultItems.map(item => {
             const def = defaultMap[item.id];
-            if (!def) return item;
-            const updated = { ...item };
-            if (updated.image_data === undefined && def.image_data) {
-              updated.image_data = def.image_data;
-            }
-            if (updated.invoice_image_data === undefined && def.invoice_image_data) {
-              updated.invoice_image_data = def.invoice_image_data;
+            const updated = {
+              service_center_name: '',
+              service_center_phone: '',
+              service_center_address: '',
+              service_center_website: '',
+              ...item
+            };
+            if (def) {
+              if (updated.image_data === undefined && def.image_data) updated.image_data = def.image_data;
+              if (updated.invoice_image_data === undefined && def.invoice_image_data) updated.invoice_image_data = def.invoice_image_data;
+              if (!item.service_center_name && def.service_center_name) updated.service_center_name = def.service_center_name;
+              if (!item.service_center_phone && def.service_center_phone) updated.service_center_phone = def.service_center_phone;
+              if (!item.service_center_address && def.service_center_address) updated.service_center_address = def.service_center_address;
+              if (!item.service_center_website && def.service_center_website) updated.service_center_website = def.service_center_website;
             }
             return updated;
           });
@@ -1340,7 +1429,6 @@
       const activeWarranties = state.vaultItems.filter(v => getWarrantyStatus(v).status !== 'expired');
       const protectedValue = activeWarranties.reduce((sum, v) => sum + Number(v.price || 0), 0);
 
-      // Gather urgent alerts: installments due <= 7 days OR warranties expiring <= 30 days / expired
       const alerts = [];
       activeInstallments.forEach(inst => {
         const d = daysBetween(TODAY_STR, inst.next_due_date);
@@ -1502,6 +1590,14 @@
             </div>
           </div>
 
+          ${(item.service_center_name || item.service_center_phone) ? `
+            <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/60">
+              <i data-lucide="wrench" class="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0"></i>
+              <span class="truncate">${escapeHTML(item.service_center_name || '')}</span>
+              ${item.service_center_phone ? `<span class="text-teal-700 dark:text-teal-300 shrink-0" dir="ltr">${escapeHTML(item.service_center_phone)}</span>` : ''}
+            </div>
+          ` : ''}
+
           ${st.hasEnd ? `
             <div class="space-y-1">
               <div class="flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
@@ -1523,7 +1619,7 @@
         if (state.vaultCategory !== 'all' && item.category !== state.vaultCategory) return false;
         if (state.vaultStatus !== 'all' && getWarrantyStatus(item).status !== state.vaultStatus) return false;
         if (q) {
-          const hay = `${item.title || ''} ${item.merchant_name || ''} ${item.notes || ''}`.toLowerCase();
+          const hay = `${item.title || ''} ${item.merchant_name || ''} ${item.notes || ''} ${item.service_center_name || ''} ${item.service_center_phone || ''} ${item.service_center_address || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1836,7 +1932,6 @@
             </span>
           </div>
 
-          <!-- Primary: Supabase Edge Function Proxy (Shared safely with all friends) -->
           <div class="space-y-2.5 p-3 rounded-2xl bg-teal-50/50 dark:bg-teal-950/25 border border-teal-200/70 dark:border-teal-800/60">
             <div class="text-[11px] font-extrabold text-teal-800 dark:text-teal-300 flex items-center gap-1.5">
               <i data-lucide="server" class="w-3.5 h-3.5"></i>
@@ -1870,7 +1965,6 @@
             </div>
           </div>
 
-          <!-- Secondary Collapsible: Personal Gemini API Key (Device-only fallback) -->
           <details class="group rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 p-3">
             <summary class="cursor-pointer text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between list-none">
               <span class="flex items-center gap-1.5">
@@ -2183,6 +2277,10 @@
         currency: v.currency,
         warranty_months: v.warranty_months,
         warranty_end_date: v.warranty_end_date,
+        service_center_name: v.service_center_name || '',
+        service_center_phone: v.service_center_phone || '',
+        service_center_address: v.service_center_address || '',
+        service_center_website: v.service_center_website || '',
         notes: v.notes || '',
         has_warranty_photo: Boolean(v.image_data),
         has_invoice_photo: Boolean(v.invoice_image_data)
@@ -2191,13 +2289,18 @@
       let blob;
       let filename;
       if (format === 'csv') {
-        const headers = ['ID', 'Title', 'Merchant', 'Category', 'Type', 'Purchase Date', 'Price', 'Currency', 'Warranty Months', 'Warranty End Date', 'Notes'];
+        const headers = [
+          'ID', 'Title', 'Merchant', 'Category', 'Type', 'Purchase Date',
+          'Price', 'Currency', 'Warranty Months', 'Warranty End Date',
+          'Service Center', 'Service Phone', 'Service Address', 'Service Website', 'Notes'
+        ];
         const csvCell = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
         const rows = [
           headers.map(csvCell).join(','),
           ...safeVault.map(v => [
             v.id, v.title, v.merchant_name, v.category, v.item_type,
-            v.purchase_date, v.price, v.currency, v.warranty_months, v.warranty_end_date, v.notes
+            v.purchase_date, v.price, v.currency, v.warranty_months, v.warranty_end_date,
+            v.service_center_name, v.service_center_phone, v.service_center_address, v.service_center_website, v.notes
           ].map(csvCell).join(','))
         ];
         blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -2274,7 +2377,6 @@
     function executeDeleteItem(kind, id) {
       if (kind === 'vault') {
         state.vaultItems = state.vaultItems.filter(v => v.id !== id);
-        // Unlink any installments referencing the deleted item
         state.installments.forEach(inst => {
           if (inst.vault_item_id === id) inst.vault_item_id = '';
         });
@@ -2287,7 +2389,12 @@
       showToast(t('toast_deleted'), 'slate');
     }
 
-    // ---------------- VAULT DETAIL MODAL (WITH DUAL PHOTOS) ----------------
+    function copyServicePhone(phone) {
+      const ok = copyTextToClipboard(phone);
+      showToast(ok ? t('phone_copied_toast') : phone, ok ? 'teal' : 'slate');
+    }
+
+    // ---------------- VAULT DETAIL MODAL (WITH SERVICE CENTER + DUAL PHOTOS) ----------------
     function openVaultDetail(id) {
       const item = state.vaultItems.find(v => v.id === id);
       if (!item) return;
@@ -2295,6 +2402,16 @@
       const st = getWarrantyStatus(item);
       const linked = state.installments.filter(i => i.vault_item_id === item.id);
       const barColor = st.status === 'expired' ? 'bg-red-500' : st.status === 'expiring' ? 'bg-amber-500' : 'bg-teal-500';
+
+      const hasServiceInfo = Boolean(
+        item.service_center_name ||
+        item.service_center_phone ||
+        item.service_center_address ||
+        item.service_center_website
+      );
+      const telHref = sanitizeTelHref(item.service_center_phone);
+      const websiteHref = sanitizeExternalUrl(item.service_center_website);
+      const mapsHref = buildMapsSearchUrl(item.service_center_address, item.service_center_name);
 
       openModalShell(`
         <div class="w-full sm:max-w-[410px] max-h-[90vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
@@ -2355,6 +2472,62 @@
               </div>
             </div>
 
+            <!-- Authorized Service Center / Maintenance Card -->
+            ${hasServiceInfo ? `
+              <div class="rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/70 p-3.5 space-y-2.5 text-xs">
+                <div class="flex items-center gap-1.5 text-teal-800 dark:text-teal-300 font-extrabold">
+                  <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i>
+                  <span>${t('service_center_section')}</span>
+                </div>
+                ${item.service_center_name ? `
+                  <div class="font-extrabold text-slate-900 dark:text-white">${escapeHTML(item.service_center_name)}</div>
+                ` : ''}
+                ${item.service_center_phone ? `
+                  <div class="flex items-center justify-between gap-2 bg-white/80 dark:bg-slate-900/60 rounded-xl px-3 py-2 border border-teal-100 dark:border-teal-900/60">
+                    <span class="font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5" dir="ltr">
+                      <i data-lucide="phone" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400"></i>
+                      ${escapeHTML(item.service_center_phone)}
+                    </span>
+                    <button type="button" onclick="copyServicePhone('${escapeHTML(item.service_center_phone).replace(/'/g, '')}')" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                      ${t('copy_phone_btn')}
+                    </button>
+                  </div>
+                ` : ''}
+                ${item.service_center_address ? `
+                  <div class="flex items-start gap-1.5 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5"></i>
+                    <span>${escapeHTML(item.service_center_address)}</span>
+                  </div>
+                ` : ''}
+                ${item.service_center_website ? `
+                  <div class="flex items-center gap-1.5 text-[11px] text-teal-700 dark:text-teal-300 truncate">
+                    <i data-lucide="globe" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate" dir="ltr">${escapeHTML(item.service_center_website)}</span>
+                  </div>
+                ` : ''}
+                <div class="flex flex-wrap gap-2 pt-0.5">
+                  ${telHref ? `
+                    <a href="${telHref}" class="flex-1 min-w-[90px] py-2 px-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                      <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+                      <span>${t('call_service_btn')}</span>
+                    </a>
+                  ` : ''}
+                  ${mapsHref ? `
+                    <a href="${mapsHref}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[90px] py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-300 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                      <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                      <span>${t('open_map_btn')}</span>
+                    </a>
+                  ` : ''}
+                  ${websiteHref ? `
+                    <a href="${websiteHref}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[90px] py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                      <span>${t('open_website_btn')}</span>
+                    </a>
+                  ` : ''}
+                </div>
+              </div>
+            ` : ''}
+
             <!-- Notes -->
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-xs">
               <div class="text-[10px] font-bold text-slate-400 mb-1">${t('field_notes')}</div>
@@ -2368,7 +2541,6 @@
                 <span>${t('docs_images_section')}</span>
               </h4>
               <div class="grid grid-cols-2 gap-2.5">
-                <!-- Card 1: Warranty Certificate -->
                 <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-2 space-y-2 flex flex-col">
                   <div class="text-[10px] font-extrabold text-teal-700 dark:text-teal-300 flex items-center gap-1">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
@@ -2400,7 +2572,6 @@
                   `}
                 </div>
 
-                <!-- Card 2: Purchase Invoice -->
                 <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-2 space-y-2 flex flex-col">
                   <div class="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                     <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
@@ -2820,6 +2991,10 @@
           currency: 'EGP',
           warranty_months: isBoth ? 24 : 0,
           warranty_explicit: isBoth,
+          service_center_name: isBoth ? 'مركز صيانة سامسونج المعتمد' : '',
+          service_center_phone: isBoth ? '16580' : '',
+          service_center_address: isBoth ? 'مدينة نصر - شارع عباس العقاد' : '',
+          service_center_website: isBoth ? 'https://www.samsung.com/eg/support' : '',
           notes: isBoth
             ? 'دمج من فاتورة الشراء + شهادة الضمان: سيريال TV-55-QLED-409 • تقسيط فاليو 12 شهر'
             : 'فاتورة بيع بالتقسيط عبر فاليو - 12 شهر بدون مقدم'
@@ -2865,13 +3040,12 @@
           accent: '#b45309',
           docType: 'invoice'
         });
-        // Open Installment tab directly so user can review/fill payment details right away
         tempReviewSubTab = 'inst';
         modalMode = 'manual';
         renderAddModalContent();
         showToast(
           isBoth
-            ? (state.lang === 'ar' ? 'تم دمج الضمان وفاتورة الشراء • تقسيط 💳' : 'Merged warranty + invoice • Installment 💳')
+            ? (state.lang === 'ar' ? 'تم دمج الضمان وفاتورة الشراء والتوكيل • تقسيط 💳' : 'Merged warranty + invoice + service center • Installment 💳')
             : (state.lang === 'ar' ? 'تم رصد فاتورة شراء بالتقسيط — راجع بيانات القسط 💳' : 'Detected installment invoice — review Installment tab 💳'),
           'teal'
         );
@@ -2889,6 +3063,10 @@
         currency: 'EGP',
         warranty_months: 24,
         warranty_explicit: true,
+        service_center_name: 'العربي جروب لخدمات ما بعد البيع',
+        service_center_phone: '19319',
+        service_center_address: 'شبرا الخيمة / التجمع الخامس - القاهرة',
+        service_center_website: 'https://www.elarabygroup.com',
         notes: 'شهادة ضمان معتمدة لمدة سنتين - سيريال SH-34L-9021'
       };
       tempPrefill = demo;
@@ -2914,7 +3092,7 @@
       });
       modalMode = 'manual';
       renderAddModalContent();
-      showToast(state.lang === 'ar' ? 'تم رصد شهادة ضمان (24 شهر) • كاش ✨' : 'Detected warranty certificate (24 mo) • Cash ✨', 'teal');
+      showToast(state.lang === 'ar' ? 'تم رصد شهادة ضمان (24 شهر) + بيانات التوكيل ✨' : 'Detected warranty certificate (24 mo) + service center ✨', 'teal');
     }
 
     function renderAiDetectionBanner() {
@@ -2923,9 +3101,7 @@
       const isInst = tempAiMeta.payment_method === 'installment';
       const hasBothImgs = Boolean(tempAiMeta.has_warranty_img && tempAiMeta.has_invoice_img);
       const docCount = Number(tempAiMeta.images_analyzed || 1);
-      const docBadgeClass = isWarranty
-        ? 'bg-teal-600 text-white'
-        : 'bg-amber-600 text-white';
+      const docBadgeClass = isWarranty ? 'bg-teal-600 text-white' : 'bg-amber-600 text-white';
       const docLabel = hasBothImgs
         ? `${t('warranty_label_short')} + ${t('invoice_label_short')}`
         : tempAiMeta.item_type === 'warranty'
@@ -2933,9 +3109,7 @@
           : tempAiMeta.item_type === 'document'
             ? t('ai_detected_document')
             : t('ai_detected_receipt');
-      const payBadgeClass = isInst
-        ? 'bg-orange-500 text-white'
-        : 'bg-emerald-600 text-white';
+      const payBadgeClass = isInst ? 'bg-orange-500 text-white' : 'bg-emerald-600 text-white';
       const p = tempPrefill || {};
       const summaryParts = [];
       if (p.title) summaryParts.push(escapeHTML(p.title));
@@ -2998,6 +3172,23 @@
       if (!tempInstallmentDraft) initInstallmentDraftFromPrefill();
       const d = tempInstallmentDraft;
 
+      const providerPresets = [
+        'فاليو (valU)',
+        'سهولة (Souhoola)',
+        'أمان (Aman)',
+        'كونتكت (Contact)',
+        'سيمبل (Sympl)',
+        'تابي / تمارا (Tabby/Tamara)',
+        'تقسيط بنكي / كارت ائتمان'
+      ];
+      const currentProvider = String(d.provider_name || '').trim();
+      const isPresetProvider = providerPresets.includes(currentProvider);
+      const isCustomProvider = Boolean(currentProvider && !isPresetProvider);
+
+      const monthPresets = [3, 6, 9, 12, 18, 24, 36, 48, 60];
+      const currentTotal = Math.max(1, Number(d.total_count || 12));
+      const isPresetMonths = monthPresets.includes(currentTotal);
+
       return `
         <div class="space-y-3">
           ${d._linkedId ? `
@@ -3012,14 +3203,41 @@
             <input name="inst_title" value="${escapeHTML(d.title || (p.title ? (state.lang === 'ar' ? `قسط ${p.title}` : `${p.title} Installment`) : ''))}" placeholder="مثال: قسط التلفزيون" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-bold mb-1">${t('field_provider')}</label>
-              <input name="inst_provider_name" value="${escapeHTML(d.provider_name || '')}" placeholder="فاليو / CIB / سهولة" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500" />
+          <!-- Dedicated Section: Installment Provider & Duration (Clean Dropdowns) -->
+          <div class="rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/70 p-3 space-y-2.5">
+            <div class="text-[11px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+              <span>${t('inst_plan_section')}</span>
             </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">${t('field_provider')}</label>
+              <select id="sel-inline-provider" name="inst_provider_select" onchange="handleProviderSelectChange(this, 'inp-inline-provider-custom')" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/80 outline-none font-bold focus:ring-2 focus:ring-amber-500">
+                <option value="">— ${t('field_provider')} —</option>
+                ${providerPresets.map(pr => `<option value="${pr}" ${currentProvider === pr ? 'selected' : ''}>${pr}</option>`).join('')}
+                <option value="__custom__" ${isCustomProvider ? 'selected' : ''}>${t('inst_custom_months').replace('مدة', 'جهة').replace('Duration', 'Provider')}</option>
+              </select>
+              <input id="inp-inline-provider-custom" name="inst_provider_name" type="text" value="${escapeHTML(currentProvider)}" placeholder="${t('field_provider_custom')}" class="mt-2 w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500 ${isCustomProvider ? '' : 'hidden'}" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">${t('field_inst_months')} *</label>
+              <select id="sel-inline-inst-months" onchange="handleInstMonthsSelectChange(this, 'inp-inline-inst-total', true)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/80 outline-none font-extrabold text-amber-800 dark:text-amber-300 focus:ring-2 focus:ring-amber-500">
+                ${monthPresets.map(m => `<option value="${m}" ${currentTotal === m ? 'selected' : ''}>${m} ${t('months_unit_full')}</option>`).join('')}
+                <option value="__custom__" ${!isPresetMonths ? 'selected' : ''}>${t('inst_custom_months')}</option>
+              </select>
+              <input id="inp-inline-inst-total" name="inst_total_count" type="number" min="1" value="${currentTotal}" oninput="recalcAutoInstallmentIfNeeded(this.value)" placeholder="${t('inst_custom_months_label')}" class="mt-2 w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500 ${!isPresetMonths ? '' : 'hidden'}" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block font-bold mb-1">${t('field_inst_amount')} *</label>
               <input id="inp-inline-inst-amount" name="inst_amount" type="number" step="0.01" min="0.01" value="${d.installment_amount !== undefined && d.installment_amount !== '' ? d.installment_amount : ''}" oninput="if(tempInstallmentDraft){ tempInstallmentDraft._autoAmount = false; tempInstallmentDraft.installment_amount = this.value; }" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-amber-300 dark:border-amber-700 outline-none font-extrabold text-amber-700 dark:text-amber-300 focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${t('field_paid_count')}</label>
+              <input name="inst_paid_count" type="number" min="0" value="${d.paid_count !== undefined ? d.paid_count : 0}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
             </div>
           </div>
 
@@ -3029,17 +3247,6 @@
               <span>${t('inst_auto_calc_hint')}</span>
             </div>
           ` : ''}
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-bold mb-1">${t('field_total_count')} *</label>
-              <input id="inp-inline-inst-total" name="inst_total_count" type="number" min="1" value="${d.total_count !== undefined ? d.total_count : 12}" oninput="recalcAutoInstallmentIfNeeded(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">${t('field_paid_count')}</label>
-              <input name="inst_paid_count" type="number" min="0" value="${d.paid_count !== undefined ? d.paid_count : 0}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
-            </div>
-          </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -3070,6 +3277,47 @@
           </div>
         </div>
       `;
+    }
+
+    function handleProviderSelectChange(selectEl, customInputId) {
+      const inp = document.getElementById(customInputId);
+      if (!inp) return;
+      if (selectEl.value === '__custom__') {
+        inp.classList.remove('hidden');
+        inp.focus();
+      } else {
+        inp.classList.add('hidden');
+        inp.value = selectEl.value;
+      }
+      if (tempInstallmentDraft) {
+        tempInstallmentDraft.provider_name = inp.value;
+      }
+    }
+
+    function handleInstMonthsSelectChange(selectEl, numberInputId, recalcAuto = false) {
+      const inp = document.getElementById(numberInputId);
+      if (!inp) return;
+      if (selectEl.value === '__custom__') {
+        inp.classList.remove('hidden');
+        inp.focus();
+      } else {
+        inp.classList.add('hidden');
+        inp.value = selectEl.value;
+        if (recalcAuto) recalcAutoInstallmentIfNeeded(selectEl.value);
+      }
+    }
+
+    function handleWarrantySelectChange(selectEl) {
+      const inp = document.getElementById('inp-warranty-months');
+      if (!inp) return;
+      if (selectEl.value === '__custom__') {
+        inp.classList.remove('hidden');
+        inp.focus();
+      } else {
+        inp.classList.add('hidden');
+        inp.value = selectEl.value;
+        updateEndDatePreview();
+      }
     }
 
     function recalcAutoInstallmentIfNeeded(newTotalRaw) {
@@ -3129,7 +3377,6 @@
         ${renderAiDetectionBanner()}
 
         ${isInstallment ? `
-          <!-- Side-by-side tabs when payment method is Installment -->
           <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3.5 border border-slate-200/80 dark:border-slate-700/70">
             <button type="button" onclick="switchReviewSubTab('item')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition-all flex items-center justify-center gap-1 ${tempReviewSubTab === 'item' ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs' : 'text-slate-500 dark:text-slate-400'}">
               <i data-lucide="shield" class="w-3.5 h-3.5 shrink-0"></i>
@@ -3147,7 +3394,6 @@
           ${isInstallment && tempReviewSubTab === 'inst' ? renderInlineInstallmentSubForm() : `
           <!-- Dual Photo Uploaders: Warranty Certificate & Purchase Invoice -->
           <div class="grid grid-cols-2 gap-2.5">
-            <!-- Slot 1: Warranty Certificate -->
             <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-2 space-y-2 flex flex-col justify-between">
               <div class="text-[10px] font-extrabold text-teal-700 dark:text-teal-300 flex items-center gap-1">
                 <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
@@ -3183,7 +3429,6 @@
               `}
             </div>
 
-            <!-- Slot 2: Purchase Invoice -->
             <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-2 space-y-2 flex flex-col justify-between">
               <div class="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                 <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
@@ -3264,17 +3509,13 @@
             </div>
             <div>
               <label class="block font-bold mb-1">${t('field_warranty_months')}</label>
-              <input id="inp-warranty-months" name="warranty_months" type="number" min="0" value="${warrantyMonths}" oninput="updateEndDatePreview()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              <select id="sel-warranty-months" onchange="handleWarrantySelectChange(this)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none font-bold">
+                <option value="0" ${warrantyMonths === 0 ? 'selected' : ''}>${t('warranty_no_duration')}</option>
+                ${[6, 12, 24, 36, 48, 60].map(m => `<option value="${m}" ${warrantyMonths === m ? 'selected' : ''}>${m} ${t('months_unit_full')}</option>`).join('')}
+                <option value="__custom__" ${![0, 6, 12, 24, 36, 48, 60].includes(warrantyMonths) ? 'selected' : ''}>${t('warranty_custom_duration')}</option>
+              </select>
+              <input id="inp-warranty-months" name="warranty_months" type="number" min="0" value="${warrantyMonths}" oninput="updateEndDatePreview()" class="mt-2 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none ${![0, 6, 12, 24, 36, 48, 60].includes(warrantyMonths) ? '' : 'hidden'}" />
             </div>
-          </div>
-
-          <!-- Quick Warranty Duration Pills -->
-          <div class="flex items-center gap-1.5 flex-wrap">
-            ${[0, 6, 12, 24, 36, 60].map(m => `
-              <button type="button" onclick="document.getElementById('inp-warranty-months').value=${m}; updateEndDatePreview();" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-teal-100 dark:hover:bg-teal-900/40 text-[11px] font-bold">
-                ${m === 0 ? '0' : `${m} ${t('months_short')}`}
-              </button>
-            `).join('')}
           </div>
 
           <div>
@@ -3294,6 +3535,32 @@
                 <i data-lucide="credit-card" class="w-4 h-4"></i>
                 <span>${t('pay_installment')}</span>
               </button>
+            </div>
+          </div>
+
+          <!-- Authorized Service Center / Maintenance Section -->
+          <div class="rounded-2xl bg-teal-50/50 dark:bg-teal-950/25 border border-teal-200/70 dark:border-teal-800/60 p-3 space-y-2.5">
+            <div class="text-[11px] font-extrabold text-teal-800 dark:text-teal-300 flex items-center gap-1.5">
+              <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+              <span>${t('service_center_section')}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">${t('field_service_name')}</label>
+                <input name="service_center_name" value="${escapeHTML(p.service_center_name || '')}" placeholder="${t('service_placeholder_name')}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">${t('field_service_phone')}</label>
+                <input name="service_center_phone" type="tel" dir="ltr" value="${escapeHTML(p.service_center_phone || '')}" placeholder="${t('service_placeholder_phone')}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">${t('field_service_address')}</label>
+              <input name="service_center_address" value="${escapeHTML(p.service_center_address || '')}" placeholder="${t('service_placeholder_address')}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">${t('field_service_website')}</label>
+              <input name="service_center_website" type="text" dir="ltr" value="${escapeHTML(p.service_center_website || '')}" placeholder="${t('service_placeholder_website')}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
           </div>
 
@@ -3336,6 +3603,10 @@
         purchase_date: fd.get('purchase_date'),
         warranty_months: Number(fd.get('warranty_months') || 0),
         warranty_end_date: fd.get('warranty_end_date'),
+        service_center_name: fd.get('service_center_name'),
+        service_center_phone: fd.get('service_center_phone'),
+        service_center_address: fd.get('service_center_address'),
+        service_center_website: fd.get('service_center_website'),
         notes: fd.get('notes')
       };
     }
@@ -3460,6 +3731,10 @@
         currency: p.currency || 'EGP',
         warranty_months,
         warranty_end_date,
+        service_center_name: String(p.service_center_name || '').trim(),
+        service_center_phone: String(p.service_center_phone || '').trim(),
+        service_center_address: String(p.service_center_address || '').trim(),
+        service_center_website: String(p.service_center_website || '').trim(),
         image_data: tempWarrantyDataUrl,
         invoice_image_data: tempInvoiceDataUrl,
         notes: String(p.notes || '').trim()
@@ -3507,32 +3782,67 @@
 
     function renderInstallmentForm() {
       const p = editingInstallmentId ? (tempPrefill || {}) : {};
+      const providerPresets = [
+        'فاليو (valU)',
+        'سهولة (Souhoola)',
+        'أمان (Aman)',
+        'كونتكت (Contact)',
+        'سيمبل (Sympl)',
+        'تابي / تمارا (Tabby/Tamara)',
+        'تقسيط بنكي / كارت ائتمان'
+      ];
+      const currentProvider = String(p.provider_name || '').trim();
+      const isPresetProvider = providerPresets.includes(currentProvider);
+      const isCustomProvider = Boolean(currentProvider && !isPresetProvider);
+
+      const monthPresets = [3, 6, 9, 12, 18, 24, 36, 48, 60];
+      const currentTotal = p.total_count !== undefined ? Math.max(1, Number(p.total_count)) : 12;
+      const isPresetMonths = monthPresets.includes(currentTotal);
+
       return `
         <form onsubmit="submitInstallment(event)" class="space-y-3 text-xs">
           <div>
             <label class="block font-bold mb-1">${t('field_title')} *</label>
             <input name="title" required value="${escapeHTML(p.title || '')}" placeholder="مثال: قسط شاشة تلفزيون" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-bold mb-1">${t('field_provider')}</label>
-              <input name="provider_name" value="${escapeHTML(p.provider_name || '')}" placeholder="فاليو / CIB / سهولة" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+
+          <!-- Dedicated Section: Installment Provider & Duration (Clean Dropdowns) -->
+          <div class="rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/70 p-3 space-y-2.5">
+            <div class="text-[11px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+              <span>${t('inst_plan_section')}</span>
             </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">${t('field_provider')}</label>
+              <select id="sel-standalone-provider" onchange="handleProviderSelectChange(this, 'inp-standalone-provider-custom')" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/80 outline-none font-bold focus:ring-2 focus:ring-amber-500">
+                <option value="">— ${t('field_provider')} —</option>
+                ${providerPresets.map(pr => `<option value="${pr}" ${currentProvider === pr ? 'selected' : ''}>${pr}</option>`).join('')}
+                <option value="__custom__" ${isCustomProvider ? 'selected' : ''}>${t('inst_custom_months').replace('مدة', 'جهة').replace('Duration', 'Provider')}</option>
+              </select>
+              <input id="inp-standalone-provider-custom" name="provider_name" type="text" value="${escapeHTML(currentProvider)}" placeholder="${t('field_provider_custom')}" class="mt-2 w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500 ${isCustomProvider ? '' : 'hidden'}" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">${t('field_inst_months')} *</label>
+              <select id="sel-standalone-inst-months" onchange="handleInstMonthsSelectChange(this, 'inp-standalone-inst-total', false)" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/80 outline-none font-extrabold text-amber-800 dark:text-amber-300 focus:ring-2 focus:ring-amber-500">
+                ${monthPresets.map(m => `<option value="${m}" ${currentTotal === m ? 'selected' : ''}>${m} ${t('months_unit_full')}</option>`).join('')}
+                <option value="__custom__" ${!isPresetMonths ? 'selected' : ''}>${t('inst_custom_months')}</option>
+              </select>
+              <input id="inp-standalone-inst-total" name="total_count" type="number" min="1" required value="${currentTotal}" placeholder="${t('inst_custom_months_label')}" class="mt-2 w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-amber-500 ${!isPresetMonths ? '' : 'hidden'}" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="block font-bold mb-1">${t('field_inst_amount')} *</label>
               <input name="installment_amount" type="number" step="0.01" min="0.01" required value="${p.installment_amount !== undefined ? p.installment_amount : ''}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
             </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="block font-bold mb-1">${t('field_currency')}</label>
               <select name="currency" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
                 ${['EGP','SAR','AED','USD'].map(cur => `<option value="${cur}" ${(p.currency || 'EGP') === cur ? 'selected' : ''}>${cur}</option>`).join('')}
               </select>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">${t('field_total_count')} *</label>
-              <input name="total_count" type="number" min="1" required value="${p.total_count !== undefined ? p.total_count : 12}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
             </div>
             <div>
               <label class="block font-bold mb-1">${t('field_paid_count')}</label>
@@ -3680,6 +3990,10 @@
         currency,
         warranty_months: warrantyMonths,
         warranty_explicit: warrantyExplicit,
+        service_center_name: String(data.service_center_name || '').trim(),
+        service_center_phone: String(data.service_center_phone || '').trim(),
+        service_center_address: String(data.service_center_address || '').trim(),
+        service_center_website: String(data.service_center_website || '').trim(),
         warranty_image_index: normalizeIdx(data.warranty_image_index),
         receipt_image_index: normalizeIdx(data.receipt_image_index),
         images_analyzed: imagesAnalyzed,
@@ -3749,7 +4063,6 @@
         state.aiScansUsed += 1;
         saveState();
 
-        // Assign each uploaded photo to its exact slot (Warranty Certificate / Purchase Invoice)
         tempWarrantyDataUrl = null;
         tempInvoiceDataUrl = null;
         const count = imagesSnapshot.length;
@@ -3793,6 +4106,10 @@
           currency: extracted.currency,
           warranty_months: extracted.warranty_months,
           warranty_end_date: extracted.warranty_months > 0 ? addMonths(extracted.purchase_date, extracted.warranty_months) : '',
+          service_center_name: extracted.service_center_name,
+          service_center_phone: extracted.service_center_phone,
+          service_center_address: extracted.service_center_address,
+          service_center_website: extracted.service_center_website,
           notes: extracted.notes
         };
 
@@ -3810,7 +4127,6 @@
         tempInstallmentDraft = null;
         if (extracted.payment_method === 'installment') {
           initInstallmentDraftFromPrefill(extracted.installment_details);
-          // Switch immediately to the installment tab so the user fills/confirms payment terms
           tempReviewSubTab = 'inst';
         } else {
           tempReviewSubTab = 'item';
@@ -3834,7 +4150,6 @@
         }
       } catch (e) {
         isAiAnalyzing = false;
-        // Keep uploaded photos attached so user never loses them and can finish manually
         tempWarrantyDataUrl = imagesSnapshot.length > 1 ? imagesSnapshot[1].dataUrl : null;
         tempInvoiceDataUrl = imagesSnapshot[0] ? imagesSnapshot[0].dataUrl : null;
         tempAiImages = [];
@@ -3873,7 +4188,6 @@
               base64: img.base64,
               mime_type: img.mimeType || 'image/jpeg'
             })),
-            // Keep single-image fallback fields for older deployed Edge Functions
             image_base64: images[0].base64,
             mime_type: images[0].mimeType || 'image/jpeg',
             locale: state.lang
@@ -3911,13 +4225,11 @@
         ? imagesInput
         : [{ base64: imagesInput, mimeType: 'image/jpeg' }];
 
-      // 1. Prefer secure shared Supabase Edge Function proxy when configured
       const proxyUrl = getActiveProxyUrl();
       if (proxyUrl) {
         return await callProxyVisionOCR(proxyUrl, images);
       }
 
-      // 2. Fallback to device-local personal Gemini API key
       const userKey = (state.geminiApiKey || '').trim();
       if (!userKey) {
         const err = new Error('No AI proxy or API key configured');
@@ -3943,7 +4255,7 @@
             role: 'user',
             parts: [
               {
-                text: `You are given ${images.length} image(s) labeled Image 0 .. Image ${images.length - 1} belonging to ONE purchase (supports Arabic and English). Merge ALL details across ALL images together — take price, merchant, purchase_date, and payment method from the purchase invoice, and take warranty duration and serial number from the warranty certificate. 1) Identify each image role using 0-based indices: warranty_image_index (index of شهادة ضمان / بطاقة ضمان, or -1 if none) and receipt_image_index (index of فاتورة شراء / إيصال بيع, or -1 if none). 2) Set item_type to "warranty" if any image is a warranty certificate (or warranty is explicitly written), "receipt" if only purchase invoice(s), or "document" otherwise. 3) Extract warranty_months ONLY if explicitly stated in any image (e.g., 1 year = 12, 2 years = 24, 5 years = 60); otherwise set warranty_months = 0 and warranty_explicit = false. 4) Classify payment_method as "installment" if ANY image mentions installments/BNPL/financing (قسط, تقسيط, أقساط, دفعة أولى, فاليو, valU, سهولة, Souhoola, أمان, Aman, كونتكت, Contact, Sympl, Tabby, Tamara, Installment, EMI, Monthly), otherwise "cash". 5) If installment, fill installment_details (provider_name, installment_amount, total_count, paid_count, frequency: weekly|monthly|quarterly|yearly, next_due_date as YYYY-MM-DD or empty string). Write title and notes in ${hintLang}. Return strict JSON.`
+                text: `You are given ${images.length} image(s) labeled Image 0 .. Image ${images.length - 1} belonging to ONE purchase (supports Arabic and English). Merge ALL details across ALL images together — take price, merchant, purchase_date, and payment method from the purchase invoice, and take warranty duration, serial number, and authorized service center info from the warranty certificate. 1) Identify each image role using 0-based indices: warranty_image_index (index of شهادة ضمان / بطاقة ضمان, or -1 if none) and receipt_image_index (index of فاتورة شراء / إيصال بيع, or -1 if none). 2) Set item_type to "warranty" if any image is a warranty certificate (or warranty is explicitly written), "receipt" if only purchase invoice(s), or "document" otherwise. 3) Extract warranty_months ONLY if explicitly stated in any image (e.g., 1 year = 12, 2 years = 24, 5 years = 60); otherwise set warranty_months = 0 and warranty_explicit = false. 4) Extract authorized service center details if visible: service_center_name (اسم التوكيل / مركز الصيانة), service_center_phone (رقم التليفون / الخط الساخن), service_center_address (العنوان / الفرع), service_center_website (الموقع الإلكتروني). Use empty strings if not found. 5) Classify payment_method as "installment" if ANY image mentions installments/BNPL/financing (قسط, تقسيط, أقساط, دفعة أولى, فاليو, valU, سهولة, Souhoola, أمان, Aman, كونتكت, Contact, Sympl, Tabby, Tamara, Installment, EMI, Monthly), otherwise "cash". 6) If installment, fill installment_details (provider_name, installment_amount, total_count, paid_count, frequency: weekly|monthly|quarterly|yearly, next_due_date as YYYY-MM-DD or empty string). Write title and notes in ${hintLang}. Return strict JSON.`
               },
               ...imageParts
             ]
@@ -3966,6 +4278,10 @@
               currency: { type: 'STRING' },
               warranty_months: { type: 'INTEGER' },
               warranty_explicit: { type: 'BOOLEAN' },
+              service_center_name: { type: 'STRING' },
+              service_center_phone: { type: 'STRING' },
+              service_center_address: { type: 'STRING' },
+              service_center_website: { type: 'STRING' },
               notes: { type: 'STRING' },
               installment_details: {
                 type: 'OBJECT',
@@ -4072,7 +4388,6 @@
       const activeLabel = lightboxState.slot === 'invoice' ? t('invoice_photo_label') : t('warranty_photo_label');
 
       root.innerHTML = `
-        <!-- Top Bar -->
         <div class="px-4 py-3 safe-pt flex items-center justify-between gap-2 bg-slate-950/80 border-b border-white/10">
           <div class="min-w-0">
             <div class="text-xs font-extrabold text-white truncate">${escapeHTML(item.title)}</div>
@@ -4094,7 +4409,6 @@
           </div>
         ` : ''}
 
-        <!-- Image Stage -->
         <div onclick="if(event.target === this) closeLightbox()" class="flex-1 overflow-auto flex items-center justify-center p-4">
           <img
             src="${src}"
@@ -4104,7 +4418,6 @@
           />
         </div>
 
-        <!-- Bottom Controls -->
         <div class="px-4 py-3 safe-pb bg-slate-950/85 border-t border-white/10 flex items-center justify-center gap-2 flex-wrap">
           <button type="button" onclick="lightboxZoom(-0.25)" aria-label="Zoom out" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">
             <i data-lucide="zoom-out" class="w-4 h-4"></i>
@@ -4238,7 +4551,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size, size);
 
-        // Shield shape
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.moveTo(size * 0.5, size * 0.16);
@@ -4248,7 +4560,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Checkmark inside shield
         ctx.strokeStyle = '#0d9488';
         ctx.lineWidth = size * 0.065;
         ctx.lineCap = 'round';
