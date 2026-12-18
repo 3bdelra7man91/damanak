@@ -102,6 +102,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v2</span>
             <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">خزنة الضمانات والأقساط</p>
@@ -365,7 +366,10 @@
         pwa_android_step1: '1. اضغط على الثلاث نقط (⋮) أعلى المتصفح.',
         pwa_android_step2: '2. اختر "تثبيت التطبيق" (Install app) أو "إضافة للشاشة الرئيسية".',
         pwa_android_step3: '3. اضغط "تثبيت" وهيفتحلك فوراً بملء الشاشة.',
-        pwa_offline_msg: 'وضع عدم الاتصال — خزنتك محفوظة وتعمل محلياً'
+        pwa_offline_msg: 'وضع عدم الاتصال — خزنتك محفوظة وتعمل محلياً',
+        gallery_short: 'المعرض',
+        camera_short: 'كاميرا',
+        invalid_image_error: 'من فضلك اختر ملف صورة صحيح (JPG / PNG / WEBP)'
       },
       en: {
         brand: 'Damanak',
@@ -525,7 +529,10 @@
         pwa_android_step1: '1. Tap the three dots menu (⋮) at the top corner.',
         pwa_android_step2: '2. Tap "Install app" or "Add to Home screen".',
         pwa_android_step3: '3. Confirm "Install" to launch in full-screen mode.',
-        pwa_offline_msg: 'Offline mode — your vault is saved locally'
+        pwa_offline_msg: 'Offline mode — your vault is saved locally',
+        gallery_short: 'Gallery',
+        camera_short: 'Camera',
+        invalid_image_error: 'Please select a valid image file (JPG / PNG / WEBP)'
       }
     };
 
@@ -941,6 +948,12 @@
       if (end <= start) return 0;
       const remaining = Math.max(0, end - now);
       return Math.max(0, Math.min(100, Math.round((remaining / (end - start)) * 100)));
+    }
+
+    function isValidImageFile(file) {
+      if (!file) return false;
+      if (file.type && file.type.startsWith('image/')) return true;
+      return /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(file.name || '');
     }
 
     function compressImageToBase64(file, maxDim = 1200, quality = 0.78) {
@@ -1664,21 +1677,16 @@
 
           ${item.notes ? `
             <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              <div class="text-[10px] font-bold text-slate-400 mb-1">${t('field_notes')}</div>
+              <div class="text-[10px] text-slate-400 font-bold mb-1">${t('field_notes')}</div>
               ${escapeHTML(item.notes)}
             </div>
           ` : ''}
 
-          <!-- Dual Documents Section: Warranty Certificate + Purchase Invoice -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                <i data-lucide="images" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
-                ${t('docs_images_section')}
-              </span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-                ${(item.image_data ? 1 : 0) + (item.invoice_image_data ? 1 : 0)} / 2
-              </span>
+          <!-- Dual Images Section: Warranty Certificate & Purchase Invoice -->
+          <div class="space-y-2">
+            <div class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="images" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400"></i>
+              <span>${t('docs_images_section')}</span>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
@@ -1699,13 +1707,19 @@
                     </div>
                   </div>
                 ` : `
-                  <div class="h-36 p-3 flex flex-col items-center justify-center text-center gap-2">
+                  <div class="h-36 p-2.5 flex flex-col items-center justify-center text-center gap-2">
                     <i data-lucide="shield-plus" class="w-5 h-5 text-slate-400"></i>
                     <span class="text-[10px] font-bold text-slate-400">${t('no_warranty_img')}</span>
-                    <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold transition-all active:scale-95">
-                      <span>${t('quick_attach_warranty')}</span>
-                      <input type="file" accept="image/*" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'warranty')" />
-                    </label>
+                    <div class="flex items-center gap-1.5 w-full">
+                      <label class="flex-1 cursor-pointer py-1.5 px-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold transition-all active:scale-95 text-center">
+                        <span>${t('gallery_short')}</span>
+                        <input type="file" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'warranty')" />
+                      </label>
+                      <label class="cursor-pointer py-1.5 px-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold transition-all active:scale-95 flex items-center justify-center" aria-label="${t('camera_short')}">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'warranty')" />
+                      </label>
+                    </div>
                   </div>
                 `}
               </div>
@@ -1727,13 +1741,19 @@
                     </div>
                   </div>
                 ` : `
-                  <div class="h-36 p-3 flex flex-col items-center justify-center text-center gap-2">
+                  <div class="h-36 p-2.5 flex flex-col items-center justify-center text-center gap-2">
                     <i data-lucide="file-plus-2" class="w-5 h-5 text-slate-400"></i>
                     <span class="text-[10px] font-bold text-slate-400">${t('no_invoice_img')}</span>
-                    <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-extrabold transition-all active:scale-95">
-                      <span>${t('quick_attach_invoice')}</span>
-                      <input type="file" accept="image/*" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'invoice')" />
-                    </label>
+                    <div class="flex items-center gap-1.5 w-full">
+                      <label class="flex-1 cursor-pointer py-1.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-extrabold transition-all active:scale-95 text-center">
+                        <span>${t('gallery_short')}</span>
+                        <input type="file" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'invoice')" />
+                      </label>
+                      <label class="cursor-pointer py-1.5 px-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] font-extrabold transition-all active:scale-95 flex items-center justify-center" aria-label="${t('camera_short')}">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="quickAttachDocImage(event, '${item.id}', 'invoice')" />
+                      </label>
+                    </div>
                   </div>
                 `}
               </div>
@@ -1771,7 +1791,12 @@
 
     async function quickAttachDocImage(event, itemId, docType = 'warranty') {
       const file = event.target.files?.[0];
+      event.target.value = '';
       if (!file) return;
+      if (!isValidImageFile(file)) {
+        showToast(t('invalid_image_error'), 'amber');
+        return;
+      }
       try {
         const { dataUrl } = await compressImageToBase64(file, 950, 0.75);
         const idx = state.vaultItems.findIndex(v => v.id === itemId);
@@ -2077,14 +2102,14 @@
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all">
-                <i data-lucide="camera" class="w-4 h-4"></i>
-                <span>${t('btn_take_photo')}</span>
-                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
+                <i data-lucide="image" class="w-4 h-4"></i>
+                <span>${t('btn_pick_gallery')}</span>
+                <input type="file" class="hidden" onchange="handleReceiptUpload(event)" />
               </label>
               <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-all">
-                <i data-lucide="image" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
-                <span>${t('btn_pick_gallery')}</span>
-                <input type="file" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)" />
+                <i data-lucide="camera" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                <span>${t('btn_take_photo')}</span>
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
               </label>
             </div>
           </div>
@@ -2125,18 +2150,26 @@
                 <div class="flex gap-1">
                   <label class="flex-1 cursor-pointer py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-center font-bold text-[10px]">
                     <span>${t('replace_photo')}</span>
-                    <input type="file" accept="image/*" class="hidden" onchange="handleManualPhotoChange(event, 'warranty')" />
+                    <input type="file" class="hidden" onchange="handleManualPhotoChange(event, 'warranty')" />
                   </label>
                   <button type="button" onclick="removeManualPhoto('warranty')" class="px-2 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold text-[10px]">
                     <i data-lucide="trash-2" class="w-3 h-3"></i>
                   </button>
                 </div>
               ` : `
-                <label class="flex-1 min-h-[104px] flex flex-col items-center justify-center gap-1.5 cursor-pointer rounded-xl border border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/20 hover:bg-teal-50 dark:hover:bg-teal-950/40 p-2 text-center font-bold text-[10px] text-teal-700 dark:text-teal-300">
-                  <i data-lucide="camera" class="w-4 h-4"></i>
-                  <span>${t('add_warranty_photo')}</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleManualPhotoChange(event, 'warranty')" />
-                </label>
+                <div class="flex-1 min-h-[104px] flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/20 p-2 text-center">
+                  <span class="font-bold text-[10px] text-teal-700 dark:text-teal-300">${t('add_warranty_photo')}</span>
+                  <div class="flex gap-1.5 w-full">
+                    <label class="flex-1 cursor-pointer py-1.5 px-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold text-center">
+                      <span>${t('gallery_short')}</span>
+                      <input type="file" class="hidden" onchange="handleManualPhotoChange(event, 'warranty')" />
+                    </label>
+                    <label class="cursor-pointer py-1.5 px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center" aria-label="${t('camera_short')}">
+                      <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleManualPhotoChange(event, 'warranty')" />
+                    </label>
+                  </div>
+                </div>
               `}
             </div>
 
@@ -2153,18 +2186,26 @@
                 <div class="flex gap-1">
                   <label class="flex-1 cursor-pointer py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-center font-bold text-[10px]">
                     <span>${t('replace_photo')}</span>
-                    <input type="file" accept="image/*" class="hidden" onchange="handleManualPhotoChange(event, 'invoice')" />
+                    <input type="file" class="hidden" onchange="handleManualPhotoChange(event, 'invoice')" />
                   </label>
                   <button type="button" onclick="removeManualPhoto('invoice')" class="px-2 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold text-[10px]">
                     <i data-lucide="trash-2" class="w-3 h-3"></i>
                   </button>
                 </div>
               ` : `
-                <label class="flex-1 min-h-[104px] flex flex-col items-center justify-center gap-1.5 cursor-pointer rounded-xl border border-dashed border-amber-400/70 dark:border-amber-700 bg-amber-50/40 dark:bg-amber-950/20 hover:bg-amber-50 dark:hover:bg-amber-950/40 p-2 text-center font-bold text-[10px] text-amber-700 dark:text-amber-300">
-                  <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-                  <span>${t('add_invoice_photo')}</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleManualPhotoChange(event, 'invoice')" />
-                </label>
+                <div class="flex-1 min-h-[104px] flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-amber-400/70 dark:border-amber-700 bg-amber-50/40 dark:bg-amber-950/20 p-2 text-center">
+                  <span class="font-bold text-[10px] text-amber-700 dark:text-amber-300">${t('add_invoice_photo')}</span>
+                  <div class="flex gap-1.5 w-full">
+                    <label class="flex-1 cursor-pointer py-1.5 px-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-extrabold text-center">
+                      <span>${t('gallery_short')}</span>
+                      <input type="file" class="hidden" onchange="handleManualPhotoChange(event, 'invoice')" />
+                    </label>
+                    <label class="cursor-pointer py-1.5 px-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center" aria-label="${t('camera_short')}">
+                      <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleManualPhotoChange(event, 'invoice')" />
+                    </label>
+                  </div>
+                </div>
               `}
             </div>
           </div>
@@ -2263,7 +2304,12 @@
 
     async function handleManualPhotoChange(event, slot = 'warranty') {
       const file = event.target.files?.[0];
+      event.target.value = '';
       if (!file) return;
+      if (!isValidImageFile(file)) {
+        showToast(t('invalid_image_error'), 'amber');
+        return;
+      }
       try {
         captureVaultFormDraft(event.target.closest('form'));
         const { dataUrl } = await compressImageToBase64(file, 900, 0.72);
@@ -2430,7 +2476,12 @@
 
     async function handleReceiptUpload(event) {
       const file = event.target.files?.[0];
+      event.target.value = '';
       if (!file) return;
+      if (!isValidImageFile(file)) {
+        showToast(t('invalid_image_error'), 'amber');
+        return;
+      }
       const loadingBox = document.getElementById('ai-loading-box');
       if (loadingBox) loadingBox.classList.remove('hidden');
 
