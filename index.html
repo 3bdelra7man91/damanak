@@ -102,7 +102,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
-            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v5</span>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">v6</span>
             <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">خزنة الضمانات والأقساط</p>
@@ -458,7 +458,23 @@
         inst_auto_calc_hint: 'قيمة تقديرية (السعر ÷ عدد الأقساط) — يمكنك تعديلها',
         ai_photo_slot_hint_warranty: 'صُنف المستند كشهادة ضمان وأُرفقت الصورة في خانة الضمان تلقائياً.',
         ai_photo_slot_hint_receipt: 'صُنف المستند كفاتورة شراء وأُرفقت الصورة في خانة الفاتورة تلقائياً.',
-        inst_linked_edit_note: 'القسط ده مربوط بالمنتج في الخزنة وسيتم تحديثه تلقائياً.'
+        inst_linked_edit_note: 'القسط ده مربوط بالمنتج في الخزنة وسيتم تحديثه تلقائياً.',
+        ai_multi_hint: 'تقدر ترفع فاتورة الشراء وشهادة الضمان معاً (حتى 4 صور) عشان الـ AI يدمج السعر والضمان ويكتشف الكاش أو التقسيط.',
+        ai_queue_title: 'الصور المختارة للتحليل',
+        ai_add_more_gallery: 'إضافة من المعرض',
+        ai_add_more_camera: 'تصوير أخرى',
+        ai_clear_queue: 'مسح الكل',
+        ai_analyze_btn: 'قراءة ودمج البيانات من',
+        ai_photos_word: 'صور',
+        ai_photo_word: 'صورة',
+        ai_max_photos_toast: 'الحد الأقصى 4 صور في المرة الواحدة',
+        ai_analyzing_multi: 'جاري قراءة ودمج بيانات الصور بالذكاء الاصطناعي...',
+        ai_merged_badge: 'تم الدمج من',
+        ai_photo_slot_hint_both: 'تم التعرف على الصورتين ووضع كل واحدة في خانتها (شهادة الضمان + فاتورة الشراء).',
+        ai_simulate_both_btn: 'ضمان + فاتورة (تقسيط)',
+        ai_detected_summary_prefix: 'تم استخراج:',
+        ai_single_image_server_warn: 'السيرفر قرأ الصورة الأولى فقط — حدّث دالة Supabase لتفعيل دمج عدة صور معاً',
+        ai_remove_photo_aria: 'حذف الصورة'
       },
       en: {
         brand: 'Damanak',
@@ -700,7 +716,23 @@
         inst_auto_calc_hint: 'Estimated (price ÷ total count) — editable',
         ai_photo_slot_hint_warranty: 'Detected as warranty certificate — attached to the Warranty slot.',
         ai_photo_slot_hint_receipt: 'Detected as purchase invoice — attached to the Invoice slot.',
-        inst_linked_edit_note: 'This installment is linked to the vault item and updates together.'
+        inst_linked_edit_note: 'This installment is linked to the vault item and updates together.',
+        ai_multi_hint: 'Upload both the purchase invoice & warranty certificate together (up to 4 photos) so AI merges price, warranty & cash/installment status.',
+        ai_queue_title: 'Selected Photos',
+        ai_add_more_gallery: 'Add from Gallery',
+        ai_add_more_camera: 'Snap Another',
+        ai_clear_queue: 'Clear all',
+        ai_analyze_btn: 'Extract & Merge from',
+        ai_photos_word: 'photos',
+        ai_photo_word: 'photo',
+        ai_max_photos_toast: 'Maximum 4 photos allowed at once',
+        ai_analyzing_multi: 'Analyzing & merging data from photos with Gemini AI...',
+        ai_merged_badge: 'Merged from',
+        ai_photo_slot_hint_both: 'Both documents recognized and assigned to their Warranty & Invoice slots.',
+        ai_simulate_both_btn: 'Warranty + Invoice (Installment)',
+        ai_detected_summary_prefix: 'Extracted:',
+        ai_single_image_server_warn: 'Server analyzed only the 1st photo — update Supabase function for multi-photo merge',
+        ai_remove_photo_aria: 'Remove photo'
       }
     };
 
@@ -1158,7 +1190,10 @@
     let tempPaymentMethod = 'cash';
     let tempReviewSubTab = 'item'; // 'item' | 'inst'
     let tempInstallmentDraft = null;
-    let tempAiMeta = null; // { item_type, payment_method, warranty_months, warranty_explicit }
+    let tempAiMeta = null; // { item_type, payment_method, warranty_months, warranty_explicit, images_analyzed, has_warranty_img, has_invoice_img }
+    let tempAiImages = []; // Array of { id, dataUrl, base64, mimeType }
+    let isAiAnalyzing = false;
+    const MAX_AI_IMAGES = 4;
     let deferredInstallPrompt = null;
     let pwaBannerDismissed = false;
     let lightboxState = {
@@ -2214,6 +2249,8 @@
       tempReviewSubTab = 'item';
       tempInstallmentDraft = null;
       tempAiMeta = null;
+      tempAiImages = [];
+      isAiAnalyzing = false;
     }
 
     function confirmDeleteItem(kind, id) {
@@ -2473,6 +2510,8 @@
       tempReviewSubTab = 'item';
       tempInstallmentDraft = null;
       tempAiMeta = null;
+      tempAiImages = [];
+      isAiAnalyzing = false;
       modalMode = ['ai', 'manual', 'installment'].includes(mode) ? mode : 'ai';
 
       openModalShell(`
@@ -2499,6 +2538,8 @@
       tempWarrantyDataUrl = item.image_data || null;
       tempInvoiceDataUrl = item.invoice_image_data || null;
       tempAiMeta = null;
+      tempAiImages = [];
+      isAiAnalyzing = false;
       tempReviewSubTab = 'item';
       const linked = state.installments.find(i => i.vault_item_id === item.id);
       if (linked) {
@@ -2535,6 +2576,8 @@
       tempReviewSubTab = 'item';
       tempInstallmentDraft = null;
       tempAiMeta = null;
+      tempAiImages = [];
+      isAiAnalyzing = false;
       modalMode = 'installment';
 
       openModalShell(`
@@ -2608,6 +2651,10 @@
         `;
       }
 
+      const count = tempAiImages.length;
+      const canAddMore = count < MAX_AI_IMAGES;
+      const countLabel = `${count} ${count === 1 ? t('ai_photo_word') : t('ai_photos_word')}`;
+
       return `
         <div class="space-y-3.5">
           <div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 font-bold">
@@ -2625,43 +2672,89 @@
             </button>
           ` : ''}
 
-          <div class="rounded-3xl border-2 border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/30 p-5 text-center space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto shadow-md shadow-teal-600/25">
-              <i data-lucide="scan-line" class="w-6 h-6"></i>
+          ${count === 0 ? `
+            <div class="rounded-3xl border-2 border-dashed border-teal-400/70 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/30 p-5 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mx-auto shadow-md shadow-teal-600/25">
+                <i data-lucide="images" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white">${t('ai_upload_title')}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${t('ai_multi_hint')}</div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                  <i data-lucide="image" class="w-4 h-4"></i>
+                  <span>${t('btn_pick_gallery')}</span>
+                  <input type="file" multiple class="hidden" onchange="handleAiQueueAdd(event)" />
+                </label>
+                <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="camera" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                  <span>${t('btn_take_photo')}</span>
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAiQueueAdd(event)" />
+                </label>
+              </div>
             </div>
-            <div>
-              <div class="text-xs font-extrabold text-slate-900 dark:text-white">${t('ai_upload_title')}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${t('ai_upload_desc')}</div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all">
-                <i data-lucide="image" class="w-4 h-4"></i>
-                <span>${t('btn_pick_gallery')}</span>
-                <input type="file" class="hidden" onchange="handleReceiptUpload(event)" />
-              </label>
-              <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition-all">
-                <i data-lucide="camera" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
-                <span>${t('btn_take_photo')}</span>
-                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
-              </label>
-            </div>
-          </div>
+          ` : `
+            <div class="rounded-3xl border border-teal-200 dark:border-teal-800/80 bg-teal-50/30 dark:bg-teal-950/20 p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <i data-lucide="images" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+                  <span>${t('ai_queue_title')} (${count}/${MAX_AI_IMAGES})</span>
+                </span>
+                <button type="button" ${isAiAnalyzing ? 'disabled' : ''} onclick="clearAiQueue()" class="text-[10px] font-bold text-red-500 hover:underline disabled:opacity-40">
+                  ${t('ai_clear_queue')}
+                </button>
+              </div>
 
-          <div id="ai-loading-box" class="hidden rounded-2xl bg-slate-100 dark:bg-slate-800 p-4 flex items-center justify-center gap-3 text-xs font-bold text-teal-700 dark:text-teal-300">
-            <div class="w-5 h-5 border-2 border-teal-600 border-t-transparent rounded-full animate-spin"></div>
-            <span>${t('ai_analyzing')}</span>
+              <div class="grid grid-cols-2 gap-2">
+                ${tempAiImages.map((img, idx) => `
+                  <div class="relative h-28 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
+                    <img src="${img.dataUrl}" alt="${t('ai_photo_word')} ${idx + 1}" class="w-full h-full object-cover" />
+                    <span class="absolute top-1.5 ${state.lang === 'ar' ? 'right-1.5' : 'left-1.5'} w-5 h-5 rounded-full bg-slate-900/75 text-white text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span>
+                    <button type="button" ${isAiAnalyzing ? 'disabled' : ''} onclick="removeAiQueueImage(${idx})" aria-label="${t('ai_remove_photo_aria')}" class="absolute top-1.5 ${state.lang === 'ar' ? 'left-1.5' : 'right-1.5'} w-6 h-6 rounded-full bg-red-600/90 hover:bg-red-700 text-white flex items-center justify-center shadow-sm disabled:opacity-40">
+                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${canAddMore && !isAiAnalyzing ? `
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 border border-dashed border-teal-400 dark:border-teal-700 text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span class="truncate">${t('ai_add_more_gallery')}</span>
+                    <input type="file" multiple class="hidden" onchange="handleAiQueueAdd(event)" />
+                  </label>
+                  <label class="cursor-pointer py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all">
+                    <i data-lucide="camera" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400"></i>
+                    <span class="truncate">${t('ai_add_more_camera')}</span>
+                    <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAiQueueAdd(event)" />
+                  </label>
+                </div>
+              ` : ''}
+
+              <button type="button" ${isAiAnalyzing ? 'disabled' : ''} onclick="startMultiAiAnalysis()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-md shadow-teal-600/25 transition-all disabled:opacity-60">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>${t('ai_analyze_btn')} ${countLabel}</span>
+              </button>
+            </div>
+          `}
+
+          <div id="ai-loading-box" class="${isAiAnalyzing ? '' : 'hidden'} rounded-2xl bg-slate-100 dark:bg-slate-800 p-4 flex items-center justify-center gap-3 text-xs font-bold text-teal-700 dark:text-teal-300">
+            <div class="w-5 h-5 border-2 border-teal-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+            <span>${count > 1 ? t('ai_analyzing_multi') : t('ai_analyzing')}</span>
           </div>
 
           <div class="space-y-1.5">
             <div class="text-[10px] font-bold text-slate-400 text-center">${t('ai_simulate_label')}</div>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="simulateDemoAiScan('warranty_cash')" class="py-2.5 px-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/30 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors border border-slate-200/70 dark:border-slate-700">
+              <button type="button" ${isAiAnalyzing ? 'disabled' : ''} onclick="simulateDemoAiScan('warranty_cash')" class="py-2.5 px-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/30 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors border border-slate-200/70 dark:border-slate-700 disabled:opacity-40">
                 <i data-lucide="shield-check" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0"></i>
                 <span class="truncate">${t('ai_simulate_warranty_btn')}</span>
               </button>
-              <button type="button" onclick="simulateDemoAiScan('receipt_installment')" class="py-2.5 px-2 rounded-2xl bg-amber-50 dark:bg-amber-900/25 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-[11px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center justify-center gap-1.5 transition-colors border border-amber-200/80 dark:border-amber-800/70">
+              <button type="button" ${isAiAnalyzing ? 'disabled' : ''} onclick="simulateDemoAiScan('both_installment')" class="py-2.5 px-2 rounded-2xl bg-amber-50 dark:bg-amber-900/25 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-[11px] font-extrabold text-amber-800 dark:text-amber-300 flex items-center justify-center gap-1.5 transition-colors border border-amber-200/80 dark:border-amber-800/70 disabled:opacity-40">
                 <i data-lucide="credit-card" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0"></i>
-                <span class="truncate">${t('ai_simulate_inst_btn')}</span>
+                <span class="truncate">${t('ai_simulate_both_btn')}</span>
               </button>
             </div>
           </div>
@@ -2711,11 +2804,13 @@
       tempWarrantyDataUrl = null;
       tempInvoiceDataUrl = null;
       tempInstallmentDraft = null;
+      tempAiImages = [];
       tempReviewSubTab = 'item';
 
-      if (scenario === 'receipt_installment') {
+      if (scenario === 'both_installment' || scenario === 'receipt_installment') {
+        const isBoth = scenario === 'both_installment';
         const demo = {
-          item_type: 'receipt',
+          item_type: isBoth ? 'warranty' : 'receipt',
           payment_method: 'installment',
           title: 'تلفزيون سمارت 55 بوصة 4K',
           merchant_name: 'بي تك (B.TECH)',
@@ -2723,17 +2818,22 @@
           purchase_date: TODAY_STR,
           price: 24000,
           currency: 'EGP',
-          warranty_months: 0,
-          warranty_explicit: false,
-          notes: 'فاتورة بيع بالتقسيط عبر فاليو - 12 شهر بدون مقدم'
+          warranty_months: isBoth ? 24 : 0,
+          warranty_explicit: isBoth,
+          notes: isBoth
+            ? 'دمج من فاتورة الشراء + شهادة الضمان: سيريال TV-55-QLED-409 • تقسيط فاليو 12 شهر'
+            : 'فاتورة بيع بالتقسيط عبر فاليو - 12 شهر بدون مقدم'
         };
         tempPrefill = demo;
         tempPaymentMethod = 'installment';
         tempAiMeta = {
-          item_type: 'receipt',
+          item_type: demo.item_type,
           payment_method: 'installment',
-          warranty_months: 0,
-          warranty_explicit: false
+          warranty_months: demo.warranty_months,
+          warranty_explicit: demo.warranty_explicit,
+          images_analyzed: isBoth ? 2 : 1,
+          has_warranty_img: isBoth,
+          has_invoice_img: true
         };
         initInstallmentDraftFromPrefill({
           provider_name: 'فاليو (valU)',
@@ -2743,19 +2843,38 @@
           frequency: 'monthly',
           next_due_date: advanceDateByFrequency(TODAY_STR, 'monthly')
         });
+        if (isBoth) {
+          tempWarrantyDataUrl = generateSampleReceiptImage({
+            store: 'Samsung Egypt - الضمان',
+            title: 'Smart TV 55" 4K',
+            price: '24,000 EGP',
+            date: TODAY_STR,
+            warranty: '24 شهر (سنتين)',
+            serial: 'TV-55-QLED-409',
+            accent: '#0d9488',
+            docType: 'warranty'
+          });
+        }
         tempInvoiceDataUrl = generateSampleReceiptImage({
           store: 'بي تك - B.TECH',
           title: 'Smart TV 55" 4K (valU)',
           price: '24,000 EGP',
           date: TODAY_STR,
-          warranty: 'Check Warranty Card',
+          warranty: isBoth ? '24 شهر' : 'Check Warranty Card',
           serial: 'INST-12M-882',
           accent: '#b45309',
           docType: 'invoice'
         });
+        // Open Installment tab directly so user can review/fill payment details right away
+        tempReviewSubTab = 'inst';
         modalMode = 'manual';
         renderAddModalContent();
-        showToast(state.lang === 'ar' ? 'تم رصد فاتورة شراء بالتقسيط — راجع تابة بيانات القسط 💳' : 'Detected installment invoice — review Installment tab 💳', 'teal');
+        showToast(
+          isBoth
+            ? (state.lang === 'ar' ? 'تم دمج الضمان وفاتورة الشراء • تقسيط 💳' : 'Merged warranty + invoice • Installment 💳')
+            : (state.lang === 'ar' ? 'تم رصد فاتورة شراء بالتقسيط — راجع بيانات القسط 💳' : 'Detected installment invoice — review Installment tab 💳'),
+          'teal'
+        );
         return;
       }
 
@@ -2778,7 +2897,10 @@
         item_type: 'warranty',
         payment_method: 'cash',
         warranty_months: 24,
-        warranty_explicit: true
+        warranty_explicit: true,
+        images_analyzed: 1,
+        has_warranty_img: true,
+        has_invoice_img: false
       };
       tempWarrantyDataUrl = generateSampleReceiptImage({
         store: 'Elaraby Group - العربي',
@@ -2799,29 +2921,43 @@
       if (!tempAiMeta) return '';
       const isWarranty = tempAiMeta.item_type === 'warranty';
       const isInst = tempAiMeta.payment_method === 'installment';
+      const hasBothImgs = Boolean(tempAiMeta.has_warranty_img && tempAiMeta.has_invoice_img);
+      const docCount = Number(tempAiMeta.images_analyzed || 1);
       const docBadgeClass = isWarranty
         ? 'bg-teal-600 text-white'
         : 'bg-amber-600 text-white';
-      const docLabel = tempAiMeta.item_type === 'warranty'
-        ? t('ai_detected_warranty')
-        : tempAiMeta.item_type === 'document'
-          ? t('ai_detected_document')
-          : t('ai_detected_receipt');
+      const docLabel = hasBothImgs
+        ? `${t('warranty_label_short')} + ${t('invoice_label_short')}`
+        : tempAiMeta.item_type === 'warranty'
+          ? t('ai_detected_warranty')
+          : tempAiMeta.item_type === 'document'
+            ? t('ai_detected_document')
+            : t('ai_detected_receipt');
       const payBadgeClass = isInst
         ? 'bg-orange-500 text-white'
         : 'bg-emerald-600 text-white';
+      const p = tempPrefill || {};
+      const summaryParts = [];
+      if (p.title) summaryParts.push(escapeHTML(p.title));
+      if (Number(p.price) > 0) summaryParts.push(formatMoney(p.price, p.currency));
+      if (Number(p.warranty_months) > 0) summaryParts.push(`${t('warranty_label_short')} ${p.warranty_months} ${t('months_short')}`);
 
       return `
         <div class="rounded-2xl p-3 border ${isInst ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800/80' : 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-200 dark:border-teal-800/70'} space-y-2 mb-3">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 ${docBadgeClass}">
-              <i data-lucide="${isWarranty ? 'shield-check' : 'receipt'}" class="w-3 h-3"></i>
+              <i data-lucide="${hasBothImgs ? 'images' : isWarranty ? 'shield-check' : 'receipt'}" class="w-3 h-3"></i>
               <span>${docLabel}</span>
             </span>
             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1 ${payBadgeClass}">
               <i data-lucide="${isInst ? 'credit-card' : 'banknote'}" class="w-3 h-3"></i>
               <span>${isInst ? t('ai_detected_installment') : t('ai_detected_cash')}</span>
             </span>
+            ${docCount > 1 ? `
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900 dark:bg-slate-700 text-white">
+                ${t('ai_merged_badge')} ${docCount} ${t('ai_photos_word')}
+              </span>
+            ` : ''}
           </div>
 
           ${tempReviewSubTab === 'item' ? `
@@ -2831,7 +2967,11 @@
                 : t('ai_warranty_not_stated')}
             </div>
             <div class="text-[10px] text-slate-600 dark:text-slate-400">
-              ${isWarranty ? t('ai_photo_slot_hint_warranty') : t('ai_photo_slot_hint_receipt')}
+              ${hasBothImgs
+                ? t('ai_photo_slot_hint_both')
+                : isWarranty
+                  ? t('ai_photo_slot_hint_warranty')
+                  : t('ai_photo_slot_hint_receipt')}
             </div>
             ${isInst && tempPaymentMethod === 'installment' ? `
               <button type="button" onclick="switchReviewSubTab('inst')" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold flex items-center justify-between gap-2 transition-colors">
@@ -2840,6 +2980,11 @@
               </button>
             ` : ''}
           ` : `
+            ${summaryParts.length > 0 ? `
+              <div class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 leading-snug">
+                ${t('ai_detected_summary_prefix')} ${summaryParts.join(' • ')}
+              </div>
+            ` : ''}
             <div class="text-[10px] font-bold text-amber-800 dark:text-amber-300 leading-snug">
               ${t('ai_inst_banner_desc')}
             </div>
@@ -3371,17 +3516,23 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block font-bold mb-1">${t('field_provider')}</label>
-              <input name="provider_name" required value="${escapeHTML(p.provider_name || '')}" placeholder="فاليو / بنك / سهولة" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              <input name="provider_name" value="${escapeHTML(p.provider_name || '')}" placeholder="فاليو / CIB / سهولة" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
             </div>
             <div>
               <label class="block font-bold mb-1">${t('field_inst_amount')} *</label>
-              <input name="installment_amount" type="number" step="0.01" required value="${p.installment_amount !== undefined ? p.installment_amount : ''}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              <input name="installment_amount" type="number" step="0.01" min="0.01" required value="${p.installment_amount !== undefined ? p.installment_amount : ''}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold mb-1">${t('field_currency')}</label>
+              <select name="currency" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+                ${['EGP','SAR','AED','USD'].map(cur => `<option value="${cur}" ${(p.currency || 'EGP') === cur ? 'selected' : ''}>${cur}</option>`).join('')}
+              </select>
+            </div>
             <div>
               <label class="block font-bold mb-1">${t('field_total_count')} *</label>
-              <input name="total_count" type="number" min="1" value="${p.total_count !== undefined ? p.total_count : 12}" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              <input name="total_count" type="number" min="1" required value="${p.total_count !== undefined ? p.total_count : 12}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
             </div>
             <div>
               <label class="block font-bold mb-1">${t('field_paid_count')}</label>
@@ -3396,14 +3547,14 @@
               </select>
             </div>
             <div>
-              <label class="block font-bold mb-1">${t('field_next_due')}</label>
-              <input name="next_due_date" type="date" value="${p.next_due_date || advanceDateByFrequency(TODAY_STR, 'monthly')}" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              <label class="block font-bold mb-1">${t('field_next_due')} *</label>
+              <input name="next_due_date" type="date" required value="${p.next_due_date || advanceDateByFrequency(TODAY_STR, 'monthly')}" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
             </div>
           </div>
           <div>
             <label class="block font-bold mb-1">${t('field_link_vault')}</label>
             <select name="vault_item_id" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
-              <option value="">--</option>
+              <option value="">—</option>
               ${state.vaultItems.map(v => `<option value="${v.id}" ${p.vault_item_id === v.id ? 'selected' : ''}>${escapeHTML(v.title)}</option>`).join('')}
             </select>
           </div>
@@ -3424,21 +3575,15 @@
       const total = Math.max(1, Number(fd.get('total_count') || 1));
       const paid = Math.max(0, Math.min(total, Number(fd.get('paid_count') || 0)));
       const freq = fd.get('frequency') || 'monthly';
-      const nextDue = fd.get('next_due_date') || advanceDateByFrequency(TODAY_STR, freq);
-
-      const existing = editingInstallmentId
-        ? state.installments.find(i => i.id === editingInstallmentId)
-        : null;
-
       const payload = {
-        vault_item_id: fd.get('vault_item_id') || '',
+        vault_item_id: String(fd.get('vault_item_id') || ''),
         title: String(fd.get('title') || '').trim(),
         provider_name: String(fd.get('provider_name') || '').trim() || '-',
         installment_amount: Number(fd.get('installment_amount') || 0),
-        currency: existing?.currency || 'EGP',
+        currency: fd.get('currency') || 'EGP',
         total_count: total,
         paid_count: paid,
-        next_due_date: nextDue,
+        next_due_date: fd.get('next_due_date') || advanceDateByFrequency(TODAY_STR, freq),
         frequency: freq,
         status: paid >= total ? 'completed' : 'active',
         notes: String(fd.get('notes') || '').trim()
@@ -3465,7 +3610,7 @@
     }
 
     // =========================================================================
-    // 7. AI RECEIPT SCANNER (SUPABASE PROXY + DIRECT GEMINI KEY FALLBACK)
+    // 7. MULTI-PHOTO AI RECEIPT SCANNER (SUPABASE PROXY + PERSONAL KEY FALLBACK)
     // =========================================================================
     function parseCleanJson(rawText) {
       if (!rawText) return null;
@@ -3487,7 +3632,7 @@
       }
     }
 
-    function normalizeExtractedReceipt(raw) {
+    function normalizeExtractedReceipt(raw, imageCount = 1) {
       const data = raw && typeof raw === 'object' ? raw : {};
       const itemType = ['warranty', 'receipt', 'document'].includes(String(data.item_type || '').toLowerCase())
         ? String(data.item_type).toLowerCase()
@@ -3514,6 +3659,16 @@
       const warrantyMonths = hasExplicitMonths ? Math.min(240, Math.round(parsedMonths)) : 0;
       const warrantyExplicit = Boolean(data.warranty_explicit) || hasExplicitMonths;
 
+      const normalizeIdx = (val) => {
+        if (val === null || val === undefined || val === '') return -1;
+        const n = Number(val);
+        return Number.isInteger(n) && n >= 0 && n < imageCount ? n : -1;
+      };
+      const reportedCount = Number(data.images_analyzed);
+      const imagesAnalyzed = Number.isInteger(reportedCount) && reportedCount >= 1
+        ? reportedCount
+        : imageCount;
+
       return {
         item_type: itemType,
         payment_method: paymentMethod,
@@ -3525,44 +3680,107 @@
         currency,
         warranty_months: warrantyMonths,
         warranty_explicit: warrantyExplicit,
+        warranty_image_index: normalizeIdx(data.warranty_image_index),
+        receipt_image_index: normalizeIdx(data.receipt_image_index),
+        images_analyzed: imagesAnalyzed,
+        has_server_multi_support: Number.isInteger(reportedCount) && reportedCount >= 1,
         notes: String(data.notes || '').trim(),
         installment_details: paymentMethod === 'installment' ? (data.installment_details || {}) : null
       };
     }
 
-    async function handleReceiptUpload(event) {
-      const file = event.target.files?.[0];
+    async function handleAiQueueAdd(event) {
+      const files = Array.from(event.target.files || []);
       event.target.value = '';
-      if (!file) return;
-      if (!isValidImageFile(file)) {
-        showToast(t('invalid_image_error'), 'amber');
-        return;
+      if (files.length === 0) return;
+
+      let skippedInvalid = false;
+      let hitLimit = false;
+
+      for (const file of files) {
+        if (tempAiImages.length >= MAX_AI_IMAGES) {
+          hitLimit = true;
+          break;
+        }
+        if (!isValidImageFile(file)) {
+          skippedInvalid = true;
+          continue;
+        }
+        try {
+          const { dataUrl, base64 } = await compressImageToBase64(file, 900, 0.72);
+          tempAiImages.push({
+            id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            dataUrl,
+            base64,
+            mimeType: 'image/jpeg'
+          });
+        } catch (e) {
+          skippedInvalid = true;
+        }
       }
-      const loadingBox = document.getElementById('ai-loading-box');
-      if (loadingBox) loadingBox.classList.remove('hidden');
+
+      if (hitLimit) showToast(t('ai_max_photos_toast'), 'amber');
+      else if (skippedInvalid) showToast(t('invalid_image_error'), 'amber');
+
+      renderAddModalContent();
+    }
+
+    function removeAiQueueImage(index) {
+      if (isAiAnalyzing) return;
+      tempAiImages.splice(index, 1);
+      renderAddModalContent();
+    }
+
+    function clearAiQueue() {
+      if (isAiAnalyzing) return;
+      tempAiImages = [];
+      renderAddModalContent();
+    }
+
+    async function startMultiAiAnalysis() {
+      if (isAiAnalyzing || tempAiImages.length === 0) return;
+      const imagesSnapshot = [...tempAiImages];
+      isAiAnalyzing = true;
+      renderAddModalContent();
 
       try {
-        const { dataUrl, base64 } = await compressImageToBase64(file, 1000, 0.75);
-        tempPrefill = null;
-        tempAiMeta = null;
-        tempInstallmentDraft = null;
-        tempPaymentMethod = 'cash';
-        tempReviewSubTab = 'item';
-        tempWarrantyDataUrl = null;
-        // Tentatively keep photo in invoice slot if OCR fails
-        tempInvoiceDataUrl = dataUrl;
-
-        const extracted = normalizeExtractedReceipt(await callGeminiVisionOCR(base64));
+        const rawExtracted = await callGeminiVisionOCR(imagesSnapshot);
+        const extracted = normalizeExtractedReceipt(rawExtracted, imagesSnapshot.length);
         state.aiScansUsed += 1;
         saveState();
 
-        // Put the uploaded photo into the exact slot detected by AI
-        if (extracted.item_type === 'warranty') {
-          tempWarrantyDataUrl = dataUrl;
-          tempInvoiceDataUrl = null;
+        // Assign each uploaded photo to its exact slot (Warranty Certificate / Purchase Invoice)
+        tempWarrantyDataUrl = null;
+        tempInvoiceDataUrl = null;
+        const count = imagesSnapshot.length;
+        const wIdx = extracted.warranty_image_index;
+        const rIdx = extracted.receipt_image_index;
+
+        if (count === 1) {
+          if (extracted.item_type === 'warranty' || wIdx === 0) {
+            tempWarrantyDataUrl = imagesSnapshot[0].dataUrl;
+          } else {
+            tempInvoiceDataUrl = imagesSnapshot[0].dataUrl;
+          }
         } else {
-          tempInvoiceDataUrl = dataUrl;
-          tempWarrantyDataUrl = null;
+          if (wIdx !== -1 && rIdx !== -1 && wIdx !== rIdx) {
+            tempWarrantyDataUrl = imagesSnapshot[wIdx].dataUrl;
+            tempInvoiceDataUrl = imagesSnapshot[rIdx].dataUrl;
+          } else if (wIdx !== -1 && rIdx === -1) {
+            tempWarrantyDataUrl = imagesSnapshot[wIdx].dataUrl;
+            const other = imagesSnapshot.find((_, i) => i !== wIdx);
+            tempInvoiceDataUrl = other ? other.dataUrl : null;
+          } else if (rIdx !== -1 && wIdx === -1) {
+            tempInvoiceDataUrl = imagesSnapshot[rIdx].dataUrl;
+            const other = imagesSnapshot.find((_, i) => i !== rIdx);
+            tempWarrantyDataUrl = other ? other.dataUrl : null;
+          } else if (extracted.item_type === 'warranty') {
+            tempWarrantyDataUrl = imagesSnapshot[0].dataUrl;
+            tempInvoiceDataUrl = imagesSnapshot[1].dataUrl;
+          } else {
+            tempInvoiceDataUrl = imagesSnapshot[0].dataUrl;
+            tempWarrantyDataUrl = imagesSnapshot[1].dataUrl;
+          }
         }
 
         tempPrefill = {
@@ -3582,23 +3800,44 @@
           item_type: extracted.item_type,
           payment_method: extracted.payment_method,
           warranty_months: extracted.warranty_months,
-          warranty_explicit: extracted.warranty_explicit
+          warranty_explicit: extracted.warranty_explicit,
+          images_analyzed: extracted.images_analyzed,
+          has_warranty_img: Boolean(tempWarrantyDataUrl),
+          has_invoice_img: Boolean(tempInvoiceDataUrl)
         };
 
         tempPaymentMethod = extracted.payment_method;
+        tempInstallmentDraft = null;
         if (extracted.payment_method === 'installment') {
           initInstallmentDraftFromPrefill(extracted.installment_details);
+          // Switch immediately to the installment tab so the user fills/confirms payment terms
+          tempReviewSubTab = 'inst';
+        } else {
+          tempReviewSubTab = 'item';
         }
 
+        isAiAnalyzing = false;
+        tempAiImages = [];
         modalMode = 'manual';
         renderAddModalContent();
 
-        const docText = extracted.item_type === 'warranty' ? t('ai_detected_warranty') : t('ai_detected_receipt');
-        const payText = extracted.payment_method === 'installment' ? t('ai_detected_installment') : t('ai_detected_cash');
-        showToast(`${docText} • ${payText} ✨`, 'teal');
+        if (count > 1 && getActiveProxyUrl() && !extracted.has_server_multi_support) {
+          showToast(t('ai_single_image_server_warn'), 'amber');
+        } else {
+          const docText = tempAiMeta.has_warranty_img && tempAiMeta.has_invoice_img
+            ? `${t('warranty_label_short')} + ${t('invoice_label_short')}`
+            : extracted.item_type === 'warranty'
+              ? t('ai_detected_warranty')
+              : t('ai_detected_receipt');
+          const payText = extracted.payment_method === 'installment' ? t('ai_detected_installment') : t('ai_detected_cash');
+          showToast(`${docText} • ${payText} ✨`, 'teal');
+        }
       } catch (e) {
-        if (loadingBox) loadingBox.classList.add('hidden');
-        // Keep the uploaded photo attached and switch to manual form so user isn't blocked
+        isAiAnalyzing = false;
+        // Keep uploaded photos attached so user never loses them and can finish manually
+        tempWarrantyDataUrl = imagesSnapshot.length > 1 ? imagesSnapshot[1].dataUrl : null;
+        tempInvoiceDataUrl = imagesSnapshot[0] ? imagesSnapshot[0].dataUrl : null;
+        tempAiImages = [];
         modalMode = 'manual';
         renderAddModalContent();
         if (e && e.code === 'MISSING_API_KEY') {
@@ -3621,17 +3860,22 @@
       }
     }
 
-    async function callProxyVisionOCR(proxyUrl, base64Image) {
+    async function callProxyVisionOCR(proxyUrl, images) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 30000);
+      const timer = setTimeout(() => controller.abort(), 35000);
       let res;
       try {
         res = await fetch(proxyUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            image_base64: base64Image,
-            mime_type: 'image/jpeg',
+            images: images.map(img => ({
+              base64: img.base64,
+              mime_type: img.mimeType || 'image/jpeg'
+            })),
+            // Keep single-image fallback fields for older deployed Edge Functions
+            image_base64: images[0].base64,
+            mime_type: images[0].mimeType || 'image/jpeg',
             locale: state.lang
           }),
           signal: controller.signal
@@ -3646,7 +3890,10 @@
 
       const body = await res.json().catch(() => ({}));
       if (res.ok && body.status === 'success' && body.data) {
-        return body.data;
+        return {
+          ...body.data,
+          ...(body.images_analyzed ? { images_analyzed: body.images_analyzed } : {})
+        };
       }
 
       const err = new Error(body.message || `HTTP ${res.status}`);
@@ -3659,11 +3906,15 @@
       throw err;
     }
 
-    async function callGeminiVisionOCR(base64Image) {
+    async function callGeminiVisionOCR(imagesInput) {
+      const images = Array.isArray(imagesInput)
+        ? imagesInput
+        : [{ base64: imagesInput, mimeType: 'image/jpeg' }];
+
       // 1. Prefer secure shared Supabase Edge Function proxy when configured
       const proxyUrl = getActiveProxyUrl();
       if (proxyUrl) {
-        return await callProxyVisionOCR(proxyUrl, base64Image);
+        return await callProxyVisionOCR(proxyUrl, images);
       }
 
       // 2. Fallback to device-local personal Gemini API key
@@ -3675,20 +3926,26 @@
       }
 
       const hintLang = state.lang === 'en' ? 'English' : 'Arabic (keep brand/model names clear)';
+      const imageParts = [];
+      images.forEach((img, idx) => {
+        imageParts.push({ text: `Image ${idx}:` });
+        imageParts.push({
+          inlineData: {
+            mimeType: img.mimeType || 'image/jpeg',
+            data: img.base64
+          }
+        });
+      });
+
       const payload = {
         contents: [
           {
             role: 'user',
             parts: [
               {
-                text: `Analyze this image (supports Arabic and English) carefully. 1) Classify item_type: "warranty" if it is a warranty certificate/card (شهادة ضمان / بطاقة ضمان), "receipt" if it is a purchase invoice/receipt (فاتورة شراء / إيصال بيع), or "document" otherwise. 2) Extract warranty_months ONLY if explicitly stated in the image (e.g., 1 year = 12, 2 years = 24, 5 years = 60); otherwise set warranty_months = 0 and warranty_explicit = false. 3) Classify payment_method as "installment" if it mentions installments/BNPL/financing (قسط, تقسيط, أقساط, دفعة أولى, فاليو, valU, سهولة, Souhoola, أمان, Aman, كونتكت, Contact, Tabby, Tamara, Installment, EMI, Monthly), otherwise "cash". 4) If installment, fill installment_details (provider_name, installment_amount, total_count, paid_count, frequency: weekly|monthly|quarterly|yearly, next_due_date as YYYY-MM-DD or empty string). Write title and notes in ${hintLang}. Return strict JSON.`
+                text: `You are given ${images.length} image(s) labeled Image 0 .. Image ${images.length - 1} belonging to ONE purchase (supports Arabic and English). Merge ALL details across ALL images together — take price, merchant, purchase_date, and payment method from the purchase invoice, and take warranty duration and serial number from the warranty certificate. 1) Identify each image role using 0-based indices: warranty_image_index (index of شهادة ضمان / بطاقة ضمان, or -1 if none) and receipt_image_index (index of فاتورة شراء / إيصال بيع, or -1 if none). 2) Set item_type to "warranty" if any image is a warranty certificate (or warranty is explicitly written), "receipt" if only purchase invoice(s), or "document" otherwise. 3) Extract warranty_months ONLY if explicitly stated in any image (e.g., 1 year = 12, 2 years = 24, 5 years = 60); otherwise set warranty_months = 0 and warranty_explicit = false. 4) Classify payment_method as "installment" if ANY image mentions installments/BNPL/financing (قسط, تقسيط, أقساط, دفعة أولى, فاليو, valU, سهولة, Souhoola, أمان, Aman, كونتكت, Contact, Sympl, Tabby, Tamara, Installment, EMI, Monthly), otherwise "cash". 5) If installment, fill installment_details (provider_name, installment_amount, total_count, paid_count, frequency: weekly|monthly|quarterly|yearly, next_due_date as YYYY-MM-DD or empty string). Write title and notes in ${hintLang}. Return strict JSON.`
               },
-              {
-                inlineData: {
-                  mimeType: 'image/jpeg',
-                  data: base64Image
-                }
-              }
+              ...imageParts
             ]
           }
         ],
@@ -3698,6 +3955,8 @@
             type: 'OBJECT',
             properties: {
               item_type: { type: 'STRING' },
+              warranty_image_index: { type: 'INTEGER' },
+              receipt_image_index: { type: 'INTEGER' },
               payment_method: { type: 'STRING' },
               title: { type: 'STRING' },
               merchant_name: { type: 'STRING' },
@@ -3726,7 +3985,7 @@
 
       for (const model of GEMINI_FALLBACK_MODELS) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 25000);
+        const timer = setTimeout(() => controller.abort(), 30000);
         try {
           const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -3745,7 +4004,9 @@
             const result = await res.json();
             const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
             const parsed = parseCleanJson(text);
-            if (parsed) return parsed;
+            if (parsed) {
+              return { ...parsed, images_analyzed: images.length };
+            }
             continue;
           }
 
