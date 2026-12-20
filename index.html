@@ -142,7 +142,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
-            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">v10.3</span>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">v10.4</span>
             <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">خزنة الضمانات والأقساط</p>
@@ -229,9 +229,10 @@
     const MAX_SCAN_IMAGES = 4;
     const STORAGE_KEY = 'damanak_state_v1';
     const GEMINI_MODELS = [
-      'gemini-2.5-flash',
-      'gemini-3-flash-preview',
-      'gemini-2.0-flash'
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3-flash-preview'
     ];
 
     const WARRANTY_PRESETS = [0, 3, 6, 12, 18, 24, 36, 48, 60, 120];
@@ -948,6 +949,8 @@
     let isScanningAI = false;
     let scanHintBanner = '';
     let scanMissingWarrantyHint = false;
+    let scanErrorBanner = '';
+    let isDemoScanDraft = false;
 
     let lightboxState = { images: [], index: 0, zoom: 1 };
 
@@ -2451,6 +2454,8 @@
       isScanningAI = false;
       scanHintBanner = '';
       scanMissingWarrantyHint = false;
+      scanErrorBanner = '';
+      isDemoScanDraft = false;
       renderVaultModalContent();
     }
 
@@ -2463,6 +2468,8 @@
       pendingScanImages = [];
       scanHintBanner = '';
       scanMissingWarrantyHint = false;
+      scanErrorBanner = '';
+      isDemoScanDraft = false;
       const linked = state.installments.find(i => i.vault_item_id === itemId);
       tempVaultDraft = {
         ...createEmptyVaultDraft(),
@@ -2684,8 +2691,14 @@
           ` : `
             ${isInst ? `
               <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-                <button type="button" onclick="switchVaultModalTab('invoice')" class="py-2 rounded-xl text-[11px] font-extrabold ${vaultModalTab === 'invoice' ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs' : 'text-slate-500'}">${t('tab_invoice_warranty')}</button>
-                <button type="button" onclick="switchVaultModalTab('installment')" class="py-2 rounded-xl text-[11px] font-extrabold ${vaultModalTab === 'installment' ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs' : 'text-slate-500'}">${t('tab_installment_data')}</button>
+                <button type="button" onclick="switchVaultModalTab('invoice')" class="py-2 rounded-xl text-[11px] font-extrabold transition-colors ${vaultModalTab === 'invoice' ? 'bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs' : 'text-slate-500'}">${t('tab_invoice_warranty')}</button>
+                <button type="button" onclick="switchVaultModalTab('installment')" class="py-2 rounded-xl text-[11px] font-extrabold transition-colors ${vaultModalTab === 'installment' ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs' : 'text-slate-500'}">${t('tab_installment_data')}</button>
+              </div>
+            ` : ''}
+
+            ${scanErrorBanner ? `
+              <div dir="ltr" class="p-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[11px] font-mono text-red-700 dark:text-red-300 break-words text-left">
+                ${escapeHTML(scanErrorBanner)}
               </div>
             ` : ''}
 
@@ -3115,17 +3128,29 @@
     async function callGeminiVisionOCR(images) {
       const proxyUrl = getActiveProxyUrl();
       if (proxyUrl) {
-        const res = await fetch(proxyUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            locale: state.lang,
-            images: images.map(im => ({ base64: im.dataUrl.split(',')[1], mime_type: im.mimeType }))
-          })
-        });
-        const json = await res.json().catch(() => null);
+        let res;
+        try {
+          res = await fetch(proxyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              locale: state.lang,
+              images: images.map(im => ({ base64: im.dataUrl.split(',')[1], mime_type: im.mimeType }))
+            })
+          });
+        } catch (netErr) {
+          throw new Error(`Network / CORS error reaching AI proxy (${netErr?.message || 'fetch failed'})`);
+        }
+        const rawText = await res.text().catch(() => '');
+        let json = null;
+        try { json = rawText ? JSON.parse(rawText) : null; } catch (e) {}
         if (!res.ok || !json || json.status !== 'success' || !json.data) {
-          throw new Error(json?.message || 'Proxy OCR failed');
+          const detailParts = [`HTTP ${res.status}`];
+          if (json?.status) detailParts.push(String(json.status));
+          if (json?.message) detailParts.push(String(json.message));
+          if (json?.detail) detailParts.push(String(json.detail));
+          if (!json && rawText) detailParts.push(rawText.slice(0, 140));
+          throw new Error(detailParts.join(' — '));
         }
         return json.data;
       }
@@ -3141,6 +3166,7 @@
         parts.push({ inlineData: { mimeType: im.mimeType, data: im.dataUrl.split(',')[1] } });
       });
 
+      let lastErrMsg = 'Direct Gemini OCR failed';
       for (const model of GEMINI_MODELS) {
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -3155,24 +3181,43 @@
             const payload = await res.json();
             const parsed = parseCleanJson(payload?.candidates?.[0]?.content?.parts?.[0]?.text);
             if (parsed) return parsed;
+            lastErrMsg = `${model}: empty JSON response`;
+            continue;
           }
-        } catch (e) {}
+          const errBody = await res.text().catch(() => '');
+          lastErrMsg = `${model}: HTTP ${res.status}${errBody ? ' — ' + errBody.slice(0, 120) : ''}`;
+        } catch (e) {
+          lastErrMsg = `${model}: ${e?.message || 'network error'}`;
+        }
       }
-      throw new Error('Direct Gemini OCR failed');
+      throw new Error(lastErrMsg);
     }
 
     async function runMultiImageScan() {
       if (!pendingScanImages.length || isScanningAI) return;
       isScanningAI = true;
+      scanErrorBanner = '';
+      scanHintBanner = '';
+      scanMissingWarrantyHint = false;
+      if (isDemoScanDraft) {
+        tempVaultDraft = createEmptyVaultDraft();
+        tempInstallmentDraft = createEmptyInstDraft();
+        isDemoScanDraft = false;
+      }
       renderVaultModalContent();
       try {
         const result = await callGeminiVisionOCR(pendingScanImages);
         if (!state.isPro) state.aiScansUsed = (state.aiScansUsed || 0) + 1;
         saveState();
-        applyOcrResultToDraft(result, pendingScanImages);
+        applyOcrResultToDraft(result, pendingScanImages, false);
       } catch (err) {
-        const msg = err?.message === 'MISSING_API_KEY' ? t('scan_ai_missing_key') : t('scan_ai_error');
-        showToast(msg, 'amber');
+        const rawErr = err?.message ? String(err.message) : '';
+        const isMissing = rawErr === 'MISSING_API_KEY';
+        const toastMsg = isMissing
+          ? t('scan_ai_missing_key')
+          : `${t('scan_ai_error')}${rawErr ? ' (' + rawErr.slice(0, 90) + ')' : ''}`;
+        scanErrorBanner = isMissing ? t('scan_ai_missing_key') : (rawErr || t('scan_ai_error'));
+        showToast(toastMsg, 'amber');
         tempVaultDraft.image_data = pendingScanImages[0]?.dataUrl || null;
         if (pendingScanImages[1]) tempVaultDraft.invoice_image_data = pendingScanImages[1].dataUrl;
         vaultModalMode = 'form';
@@ -3183,7 +3228,9 @@
       }
     }
 
-    function applyOcrResultToDraft(ocr, imgs = []) {
+    function applyOcrResultToDraft(ocr, imgs = [], isDemo = false) {
+      isDemoScanDraft = Boolean(isDemo);
+      scanErrorBanner = '';
       const today = new Date().toISOString().slice(0, 10);
       const purchaseDate = /^\d{4}-\d{2}-\d{2}$/.test(ocr.purchase_date || '') ? ocr.purchase_date : today;
       const warrantyMonths = Math.max(0, Number(ocr.warranty_months || 0));
@@ -3275,7 +3322,7 @@
           service_center_address: 'المهندسين، شارع جامعة الدول العربية',
           service_center_website: 'https://www.samsung.com/eg',
           notes: 'نموذج تجريبي — سيريال SAM-55-4K'
-        });
+        }, [], true);
       } else if (preset === 'installment') {
         applyOcrResultToDraft({
           item_type: 'receipt',
@@ -3296,7 +3343,7 @@
             frequency: 'monthly',
             next_due_date: addMonthsToDate(today, 1)
           }
-        });
+        }, [], true);
       } else {
         applyOcrResultToDraft({
           item_type: 'warranty',
@@ -3321,7 +3368,7 @@
             frequency: 'monthly',
             next_due_date: addMonthsToDate(today, 1)
           }
-        });
+        }, [], true);
       }
       renderVaultModalContent();
     }
@@ -3592,11 +3639,23 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'ping' })
         });
-        const json = await res.json().catch(() => null);
-        if (res.ok && json?.status === 'ok') showToast(t('ai_proxy_ok'), 'teal');
-        else showToast(t('ai_proxy_fail'), 'amber');
+        const rawText = await res.text().catch(() => '');
+        let json = null;
+        try { json = rawText ? JSON.parse(rawText) : null; } catch (e) {}
+        if (res.ok && json?.status === 'ok') {
+          if (json.gemini_configured === false) {
+            showToast(state.lang === 'ar'
+              ? 'تم الاتصال بالدالة لكن GEMINI_API_KEY غير مضاف في Secrets!'
+              : 'Function reached, but GEMINI_API_KEY secret is missing!', 'amber');
+          } else {
+            showToast(t('ai_proxy_ok'), 'teal');
+          }
+        } else {
+          const detail = `HTTP ${res.status}${json?.message ? ' — ' + json.message : ''}`;
+          showToast(`${t('ai_proxy_fail')} (${detail})`, 'amber');
+        }
       } catch (e) {
-        showToast(t('ai_proxy_fail'), 'amber');
+        showToast(`${t('ai_proxy_fail')} (${e?.message || 'CORS/network'})`, 'amber');
       }
     }
 
@@ -3701,7 +3760,7 @@
       const safeClone = {
         exportedAt: new Date().toISOString(),
         app: 'damanak',
-        version: 'v10.3',
+        version: 'v10.4',
         vaultItems: state.vaultItems,
         installments: state.installments
       };
