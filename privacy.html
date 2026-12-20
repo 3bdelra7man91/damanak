@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سياسة الخصوصية — ضمانك (Damanak)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #020617;
+        --card: #0f172a;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #14b8a6;
+        --accent-soft: #042f2e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #14b8a6, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    h2 {
+      margin: 20px 0 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    h2:first-child { margin-top: 0; }
+    p, li {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    ul {
+      margin: 0 0 12px;
+      padding-inline-start: 20px;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      width: 100%;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l8 4v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V6l8-4z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 id="page-title">سياسة الخصوصية — ضمانك</h1>
+          <p id="page-sub" class="subtitle">آخر تحديث: ديسمبر 2026</p>
+        </div>
+      </div>
+      <button type="button" class="lang-btn" onclick="toggleLang()" id="lang-toggle">English</button>
+    </header>
+
+    <!-- Arabic Content -->
+    <main class="card" id="content-ar">
+      <h2>1. مقدمة</h2>
+      <p>يحترم تطبيق <strong>ضمانك (Damanak)</strong> خصوصيتك بالكامل. توضّح هذه الصفحة ما هي البيانات التي يتعامل معها التطبيق وكيف تتم حمايتها عند استخدام التطبيق سواء محلياً أو مع الحساب السحابي.</p>
+
+      <h2>2. البيانات التي نجمعها</h2>
+      <ul>
+        <li><strong>بيانات الحساب (عند تسجيل الدخول عبر Google أو البريد الإلكتروني):</strong> عنوان البريد الإلكتروني فقط لإنشاء حسابك وربط بياناتك به. لا نطلب أي صلاحيات للوصول إلى ملفات Google Drive أو رسائل Gmail أو جهات الاتصال.</li>
+        <li><strong>بيانات الضمانات والأقساط:</strong> أسماء الأجهزة، الأسعار، تواريخ الشراء وانتهاء الضمان، بيانات مراكز الصيانة، سجلات الصيانة، وخطط الأقساط التي تقوم بإدخالها بنفسك.</li>
+        <li><strong>صور الفواتير وشهادات الضمان:</strong> الصور التي تختار رفعها لحفظها أو لاستخراج بياناتها تلقائياً.</li>
+      </ul>
+
+      <h2>3. كيفية استخدام وحفظ البيانات</h2>
+      <ul>
+        <li>تُستخدم بياناتك فقط لعرضها لك ومزامنتها عبر أجهزتك وتذكيرك بمواعيد الضمان والأقساط.</li>
+        <li>في حال تسجيل الدخول، تُحفظ بياناتك وصورك في حساب خاص محمي بقواعد عزل البيانات (Row-Level Security) بحيث لا يمكن لأي مستخدم آخر الوصول إليها.</li>
+        <li>عند استخدام ميزة <strong>المسح بالذكاء الاصطناعي</strong>، تُرسل الصورة مؤقتاً عبر وسيط آمن لتحليل النصوص واستخراج البيانات فقط ثم تعود إلى التطبيق.</li>
+        <li>لا نبيع بياناتك ولا نشاركها مع أي جهات إعلانية أو أطراف خارجية.</li>
+      </ul>
+
+      <h2>4. حقوقك والتحكم في بياناتك</h2>
+      <ul>
+        <li>يمكنك تعديل أو حذف أي ضمان أو قسط أو صورة أو سجل صيانة في أي وقت من داخل التطبيق.</li>
+        <li>يمكنك تصدير نسخة احتياطية كاملة من بياناتك بصيغة JSON من صفحة الإعدادات.</li>
+        <li>يمكنك تسجيل الخروج أو مسح البيانات المحلية من جهازك في أي وقت.</li>
+        <li>لطلب حذف حسابك السحابي بالكامل أو لأي استفسار متعلق بالخصوصية، يمكنك التواصل مع مطوّر التطبيق عبر بريد الدعم الظاهر في صفحة تسجيل الدخول أو صفحة المشروع على GitHub.</li>
+      </ul>
+
+      <div class="badge">تطبيق ضمانك — خزنة الضمانات والأقساط الذكية</div>
+      <a href="./index.html" class="back-link">العودة إلى التطبيق</a>
+    </main>
+
+    <!-- English Content -->
+    <main class="card hidden" id="content-en" dir="ltr">
+      <h2>1. Overview</h2>
+      <p><strong>Damanak (ضمانك)</strong> respects your privacy. This policy explains what data the app uses and how it is protected when used locally or with a cloud account.</p>
+
+      <h2>2. Information We Collect</h2>
+      <ul>
+        <li><strong>Account Info (when signing in with Google or email):</strong> Only your email address to identify your account. We do not request access to Google Drive, Gmail, or contacts.</li>
+        <li><strong>Warranty &amp; Installment Records:</strong> Product titles, prices, purchase and warranty dates, service center info, maintenance logs, and installment schedules that you choose to enter.</li>
+        <li><strong>Receipt &amp; Warranty Photos:</strong> Images you choose to upload for archiving or automatic data extraction.</li>
+      </ul>
+
+      <h2>3. How Data Is Used &amp; Stored</h2>
+      <ul>
+        <li>Your data is used strictly to display, organize, sync across your devices, and remind you about upcoming warranties and installments.</li>
+        <li>When signed in, your records and images are stored in private, isolated cloud storage protected by Row-Level Security so only you can access them.</li>
+        <li>When using <strong>AI Scan</strong>, uploaded images are transmitted securely solely to extract receipt fields and return them to the app.</li>
+        <li>We do not sell or share your personal data with advertisers or third parties.</li>
+      </ul>
+
+      <h2>4. Your Rights &amp; Control</h2>
+      <ul>
+        <li>You can edit or delete any warranty, installment, maintenance entry, or image at any time inside the app.</li>
+        <li>You can export a full JSON backup of your records from Settings.</li>
+        <li>You can sign out or clear local device data at any time.</li>
+        <li>To request full cloud account deletion or ask privacy questions, please contact the app developer via the support email shown on the sign-in consent screen or the project GitHub repository.</li>
+      </ul>
+
+      <div class="badge">Damanak — Smart Warranty &amp; Installments Vault</div>
+      <a href="./index.html" class="back-link">Back to App</a>
+    </main>
+  </div>
+
+  <script>
+    function toggleLang() {
+      var ar = document.getElementById('content-ar');
+      var en = document.getElementById('content-en');
+      var title = document.getElementById('page-title');
+      var sub = document.getElementById('page-sub');
+      var btn = document.getElementById('lang-toggle');
+      var showEn = ar && !ar.classList.contains('hidden');
+      try {
+        if (showEn) {
+          ar.classList.add('hidden');
+          en.classList.remove('hidden');
+          document.documentElement.lang = 'en';
+          document.documentElement.dir = 'ltr';
+          title.textContent = 'Privacy Policy — Damanak';
+          sub.textContent = 'Last updated: December 2026';
+          btn.textContent = 'العربية';
+        } else {
+          en.classList.add('hidden');
+          ar.classList.remove('hidden');
+          document.documentElement.lang = 'ar';
+          document.documentElement.dir = 'rtl';
+          title.textContent = 'سياسة الخصوصية — ضمانك';
+          sub.textContent = 'آخر تحديث: ديسمبر 2026';
+          btn.textContent = 'English';
+        }
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
