@@ -142,7 +142,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
-            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">v10.1</span>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">v10.2</span>
             <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">خزنة الضمانات والأقساط</p>
@@ -932,6 +932,7 @@
     let cloudUser = null;
     let cloudSyncState = 'idle';
     let cloudLastSyncedAt = null;
+    let cloudLastError = '';
     let cloudAuthMode = 'login';
     let cloudAuthBusy = false;
     let cloudEmptyOfferUpload = false;
@@ -1708,12 +1709,18 @@
       const cloudBadgeClass = cloudUser
         ? (cloudSyncState === 'syncing'
             ? 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300'
-            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300')
+            : cloudSyncState === 'error'
+              ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300')
         : sbCfg.configured
           ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
           : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
       const cloudBadgeText = cloudUser
-        ? (cloudSyncState === 'syncing' ? t('cloud_status_syncing') : t('cloud_status_synced'))
+        ? (cloudSyncState === 'syncing'
+            ? t('cloud_status_syncing')
+            : cloudSyncState === 'error'
+              ? (state.lang === 'ar' ? 'خطأ في المزامنة' : 'Sync Error')
+              : t('cloud_status_synced'))
         : sbCfg.configured
           ? t('cloud_status_signed_out')
           : t('cloud_status_unconfigured');
@@ -1764,6 +1771,11 @@
                   ${cloudLastSyncedAt ? `<div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">${t('cloud_last_sync')} ${escapeHTML(cloudLastSyncedAt)}</div>` : ''}
                 </div>
               </div>
+              ${cloudSyncState === 'error' && cloudLastError ? `
+                <div dir="ltr" class="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[10px] font-mono text-red-700 dark:text-red-300 break-words text-left">
+                  ${escapeHTML(cloudLastError)}
+                </div>
+              ` : ''}
               <div class="grid grid-cols-2 gap-2 pt-1">
                 <button type="button" onclick="pullCloudData(true)" class="py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5">
                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -3689,7 +3701,7 @@
       const safeClone = {
         exportedAt: new Date().toISOString(),
         app: 'damanak',
-        version: 'v10.1',
+        version: 'v10.2',
         vaultItems: state.vaultItems,
         installments: state.installments
       };
@@ -3784,15 +3796,17 @@
       }
     }
 
-    function dataUrlToBlob(dataUrl) {
-      const parts = String(dataUrl || '').split(',');
-      if (parts.length < 2) return null;
-      const mimeMatch = parts[0].match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-      const binary = atob(parts[1]);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return new Blob([bytes], { type: mime });
+    function formatCloudError(err) {
+      if (!err) return '';
+      const parts = [];
+      if (err.code) parts.push(String(err.code));
+      if (err.message) parts.push(String(err.message));
+      else if (err.error_description) parts.push(String(err.error_description));
+      else if (typeof err === 'string') parts.push(err);
+      if (err.details && !String(err.message || '').includes(String(err.details))) {
+        parts.push(String(err.details));
+      }
+      return parts.join(' — ').slice(0, 260);
     }
 
     function initSupabaseClient() {
@@ -3828,6 +3842,7 @@
             setTimeout(() => pullCloudData(false), 0);
           } else if (!cloudUser) {
             cloudSyncState = 'idle';
+            cloudLastError = '';
             cloudEmptyOfferUpload = false;
             applyThemeAndLang();
           } else {
@@ -3938,12 +3953,14 @@
         const { error } = await supabaseClient.from('vault_items').upsert(row, { onConflict: 'id' });
         if (error) throw error;
         cloudSyncState = 'synced';
+        cloudLastError = '';
         cloudLastSyncedAt = formatSyncClock();
         saveState();
         applyThemeAndLang();
         return true;
       } catch (e) {
         cloudSyncState = 'error';
+        cloudLastError = formatCloudError(e);
         applyThemeAndLang();
         return false;
       }
@@ -3970,10 +3987,13 @@
       cloudSyncState = 'syncing';
       applyThemeAndLang();
       try {
+        const validVaultId = (inst.vault_item_id && state.vaultItems.some(v => v.id === inst.vault_item_id))
+          ? inst.vault_item_id
+          : null;
         const row = {
           id: inst.id,
           user_id: cloudUser.id,
-          vault_item_id: inst.vault_item_id || null,
+          vault_item_id: validVaultId,
           title: inst.title || '',
           provider_name: inst.provider_name || '-',
           installment_amount: Number(inst.installment_amount || 0),
@@ -3988,11 +4008,13 @@
         const { error } = await supabaseClient.from('installments').upsert(row, { onConflict: 'id' });
         if (error) throw error;
         cloudSyncState = 'synced';
+        cloudLastError = '';
         cloudLastSyncedAt = formatSyncClock();
         applyThemeAndLang();
         return true;
       } catch (e) {
         cloudSyncState = 'error';
+        cloudLastError = formatCloudError(e);
         applyThemeAndLang();
         return false;
       }
@@ -4027,6 +4049,7 @@
         if (cloudVaultRows.length === 0 && cloudInstRows.length === 0) {
           cloudEmptyOfferUpload = state.vaultItems.length > 0 || state.installments.length > 0;
           cloudSyncState = 'synced';
+          cloudLastError = '';
           cloudLastSyncedAt = formatSyncClock();
           renderApp();
           if (cloudEmptyOfferUpload) openAccountModal();
@@ -4092,14 +4115,70 @@
         }));
 
         cloudSyncState = 'synced';
+        cloudLastError = '';
         cloudLastSyncedAt = formatSyncClock();
         saveState();
         renderApp();
         if (showFeedback) showToast(t('cloud_sync_done'), 'teal');
       } catch (e) {
         cloudSyncState = 'error';
-        applyThemeAndLang();
-        if (showFeedback) showToast(t('cloud_sync_error'), 'red');
+        cloudLastError = formatCloudError(e);
+        renderApp();
+        if (showFeedback) {
+          showToast(cloudLastError ? `${t('cloud_sync_error')} — ${cloudLastError}` : t('cloud_sync_error'), 'red');
+        }
+      }
+    }
+
+    async function uploadAllLocalToCloud() {
+      if (!supabaseClient || !cloudUser) return;
+      cloudSyncState = 'syncing';
+      cloudLastError = '';
+      applyThemeAndLang();
+      try {
+        // Remap built-in demo IDs deterministically per user to avoid multi-account PK/RLS collisions
+        const uidPrefix = String(cloudUser.id || 'u').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8);
+        const idMap = {};
+        state.vaultItems.forEach(item => {
+          if (String(item.id || '').startsWith('demo-')) {
+            const newId = `v-${uidPrefix}-${item.id.slice(5)}`;
+            idMap[item.id] = newId;
+            item.id = newId;
+            item.image_path = null;
+            item.invoice_image_path = null;
+          }
+        });
+        state.installments.forEach(inst => {
+          if (inst.vault_item_id && idMap[inst.vault_item_id]) {
+            inst.vault_item_id = idMap[inst.vault_item_id];
+          }
+          if (String(inst.id || '').startsWith('demo-')) {
+            inst.id = `i-${uidPrefix}-${inst.id.slice(5)}`;
+          }
+        });
+        saveState();
+
+        for (const item of state.vaultItems) {
+          const ok = await cloudUpsertVault(item);
+          if (!ok) throw new Error(cloudLastError || 'Vault upload failed');
+        }
+        for (const inst of state.installments) {
+          const ok = await cloudUpsertInstallment(inst);
+          if (!ok) throw new Error(cloudLastError || 'Installment upload failed');
+        }
+        cloudEmptyOfferUpload = false;
+        cloudSyncState = 'synced';
+        cloudLastError = '';
+        cloudLastSyncedAt = formatSyncClock();
+        saveState();
+        closeModal();
+        renderApp();
+        showToast(t('cloud_upload_done'), 'teal');
+      } catch (e) {
+        cloudSyncState = 'error';
+        if (!cloudLastError) cloudLastError = formatCloudError(e);
+        renderApp();
+        showToast(cloudLastError ? `${t('cloud_sync_error')} — ${cloudLastError}` : t('cloud_sync_error'), 'red');
       }
     }
 
@@ -4173,12 +4252,18 @@
               </div>
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate" dir="ltr">${escapeHTML(cloudUser.email || '')}</div>
-                <div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">
-                  ${cloudSyncState === 'syncing' ? t('cloud_status_syncing') : t('cloud_status_synced')}
+                <div class="text-[10px] font-bold ${cloudSyncState === 'error' ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-300'} mt-0.5">
+                  ${cloudSyncState === 'syncing' ? t('cloud_status_syncing') : cloudSyncState === 'error' ? (state.lang === 'ar' ? 'خطأ في المزامنة' : 'Sync Error') : t('cloud_status_synced')}
                   ${cloudLastSyncedAt ? ` • ${escapeHTML(cloudLastSyncedAt)}` : ''}
                 </div>
               </div>
             </div>
+
+            ${cloudSyncState === 'error' && cloudLastError ? `
+              <div dir="ltr" class="p-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-[11px] font-mono text-red-700 dark:text-red-300 break-words text-left">
+                ${escapeHTML(cloudLastError)}
+              </div>
+            ` : ''}
 
             ${cloudEmptyOfferUpload ? `
               <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-2.5">
@@ -4315,6 +4400,7 @@
         cloudUser = null;
         cloudSyncState = 'idle';
         cloudLastSyncedAt = null;
+        cloudLastError = '';
         cloudEmptyOfferUpload = false;
         closeModal();
         renderApp();
