@@ -142,7 +142,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 id="header-brand" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">ضمانك</h1>
-            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">v10.2</span>
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">v10.3</span>
             <span id="pro-badge-header" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">PRO</span>
           </div>
           <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">خزنة الضمانات والأقساط</p>
@@ -3701,7 +3701,7 @@
       const safeClone = {
         exportedAt: new Date().toISOString(),
         app: 'damanak',
-        version: 'v10.2',
+        version: 'v10.3',
         vaultItems: state.vaultItems,
         installments: state.installments
       };
@@ -3892,6 +3892,23 @@
       saveState();
       renderApp();
       showToast(t('cloud_signout_success'), 'slate');
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      try {
+        const parts = String(dataUrl || '').split(',');
+        if (parts.length < 2) return null;
+        const mimeMatch = parts[0].match(/data:([^;]+);base64/i);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const binary = atob(parts[1]);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new Blob([bytes], { type: mime });
+      } catch (e) {
+        return null;
+      }
     }
 
     async function uploadDocImageIfNeeded(item, slot) {
@@ -4179,33 +4196,6 @@
         if (!cloudLastError) cloudLastError = formatCloudError(e);
         renderApp();
         showToast(cloudLastError ? `${t('cloud_sync_error')} — ${cloudLastError}` : t('cloud_sync_error'), 'red');
-      }
-    }
-
-    async function uploadAllLocalToCloud() {
-      if (!supabaseClient || !cloudUser) return;
-      cloudSyncState = 'syncing';
-      applyThemeAndLang();
-      try {
-        for (const item of state.vaultItems) {
-          const ok = await cloudUpsertVault(item);
-          if (!ok) throw new Error('Vault upload failed');
-        }
-        for (const inst of state.installments) {
-          const ok = await cloudUpsertInstallment(inst);
-          if (!ok) throw new Error('Installment upload failed');
-        }
-        cloudEmptyOfferUpload = false;
-        cloudSyncState = 'synced';
-        cloudLastSyncedAt = formatSyncClock();
-        saveState();
-        closeModal();
-        renderApp();
-        showToast(t('cloud_upload_done'), 'teal');
-      } catch (e) {
-        cloudSyncState = 'error';
-        applyThemeAndLang();
-        showToast(t('cloud_sync_error'), 'red');
       }
     }
 
