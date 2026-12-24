@@ -504,15 +504,23 @@
     // 3. GLOBAL RUNTIME STATE
     // =========================================================================
     let state = null;
-    let lastUndoSnapshot = null;
     let notifIntervalId = null;
 
-    // Developer / Owner mode (hidden from customers; ?dev=1 or 5 taps on v10.5 badge)
+    // Per-installment locks & serialized cloud sync guards (prevents races/overlap)
+    const payingInstLock = new Set();
+    let cloudSyncInFlight = false;
+    let cloudSyncPending = false;
+    let cloudSyncPendingOpts = null;
+    let globalEditSeq = 0;
+    const instEditSeq = new Map();
+    const deletedInstIds = new Set();
+
+    // Developer / Owner mode (hidden from regular customers; unlock via ?dev=1 or 5 taps on version badge)
     let devModeEnabled = false;
     let versionTapCount = 0;
     let versionTapTimer = null;
 
-    // Cloud runtime state
+    // Cloud runtime variables
     let supabaseClient = null;
     let cloudUser = null;
     let cloudSyncState = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error'
@@ -723,15 +731,20 @@
           <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHTML(desc)}</p>
           <div class="flex gap-2">
             <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">${t('cancel_btn')}</button>
-            <button type="button" onclick="runPendingConfirm()" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold ${btnCls}">${escapeHTML(confirmText || t('delete_btn'))}</button>
+            <button type="button" onclick="runPendingConfirm()" class="flex-1 py-2.5 rounded-xl ${btnCls} text-xs font-extrabold">${escapeHTML(confirmText || t('delete_btn'))}</button>
           </div>
         </div>
       `);
     }
 
-    function showToast(msg, tone = 'teal', undoFn = null) {
+    function showToast(msg, tone = 'teal', undoFn = null, metaTag = '') {
       const root = document.getElementById('toast-root');
       if (!root) return;
+      if (metaTag) {
+        Array.from(root.children).forEach((child) => {
+          if (child.getAttribute('data-toast-tag') === metaTag) child.remove();
+        });
+      }
       const toneMap = {
         emerald: 'bg-emerald-600 text-white',
         teal: 'bg-teal-600 text-white',
@@ -741,19 +754,19 @@
       };
       const cls = toneMap[tone] || toneMap.teal;
       const el = document.createElement('div');
+      if (metaTag) el.setAttribute('data-toast-tag', metaTag);
       el.className = `pointer-events-auto animate-fade-in px-4 py-2.5 rounded-2xl shadow-lg text-xs font-extrabold flex items-center justify-center gap-3 text-center max-w-full ${cls}`;
       const span = document.createElement('span');
-      span.textContent = String(msg ?? '');
+      span.textContent = String(msg || '');
       el.appendChild(span);
       if (typeof undoFn === 'function') {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-[11px] font-extrabold shrink-0';
         btn.textContent = t('inst_undo');
-        btn.addEventListener('click', () => {
-          el.remove();
-          undoFn();
-        });
+        btn.className = 'px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-extrabold shrink-0';
+        btn.onclick = () => {
+          try { undoFn(); } finally { if (el.parentNode) el.remove(); }
+        };
         el.appendChild(btn);
       }
       root.appendChild(el);
@@ -909,22 +922,48 @@
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
+    function addMonthsClamped(base, monthsToAdd) {
+      const y = base.getFullYear();
+      const m = base.getMonth();
+      const d = base.getDate();
+      const totalMonths = y * 12 + m + Number(monthsToAdd || 0);
+      const targetYear = Math.floor(totalMonths / 12);
+      const targetMonth = ((totalMonths % 12) + 12) % 12;
+      const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      return new Date(targetYear, targetMonth, Math.min(d, maxDay));
+    }
+
     function addMonthsISO(iso, months) {
-      const base = parseISODate(iso) || new Date();
       const m = Number(months) || 0;
       if (!m) return '';
-      const target = new Date(base.getFullYear(), base.getMonth() + m, base.getDate());
-      return toISO(target);
+      const base = parseISODate(iso) || new Date();
+      return toISO(addMonthsClamped(base, m));
     }
 
     function addFrequencyISO(iso, frequency = 'monthly', step = 1) {
       const base = parseISODate(iso) || new Date();
-      const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate());
-      if (frequency === 'weekly') dt.setDate(dt.getDate() + 7 * step);
-      else if (frequency === 'quarterly') dt.setMonth(dt.getMonth() + 3 * step);
-      else if (frequency === 'yearly') dt.setFullYear(dt.getFullYear() + step);
-      else dt.setMonth(dt.getMonth() + step);
+      let dt;
+      if (frequency === 'weekly') {
+        dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 7 * step);
+      } else if (frequency === 'quarterly') {
+        dt = addMonthsClamped(base, 3 * step);
+      } else if (frequency === 'yearly') {
+        dt = addMonthsClamped(base, 12 * step);
+      } else {
+        dt = addMonthsClamped(base, step);
+      }
       return toISO(dt);
+    }
+
+    function parseTimestampMs(val) {
+      if (!val) return 0;
+      const ms = Date.parse(String(val));
+      return Number.isFinite(ms) ? ms : 0;
+    }
+
+    function bumpInstEditSeq(id) {
+      if (!id) return;
+      instEditSeq.set(id, ++globalEditSeq);
     }
 
     function daysUntil(iso) {
@@ -1079,11 +1118,6 @@
     }
 
     function getDefaultState() {
-      const nowIso = new Date().toISOString();
-      const sixMonthsAgo = addMonthsISO(todayISO(), -6);
-      const twoWeeksLater = toISO(new Date(Date.now() + 14 * 86400000));
-      const fiveDaysLater = toISO(new Date(Date.now() + 5 * 86400000));
-
       return {
         lang: 'ar',
         darkMode: false,
@@ -1099,76 +1133,8 @@
         notificationLeadDays: 1,
         autoRemindOnOpen: true,
         lastRemindedDate: '',
-        vaultItems: [
-          {
-            id: 'demo-v1',
-            title: 'غسالة LG أوتوماتيك 8 كيلو',
-            merchantName: 'بي تك (B.TECH)',
-            category: 'appliances',
-            itemType: 'warranty',
-            purchaseDate: sixMonthsAgo,
-            price: 27000,
-            currency: 'EGP',
-            warrantyMonths: 24,
-            warrantyEndDate: addMonthsISO(sixMonthsAgo, 24),
-            serviceCenterName: 'توكيل LG مصر المعتمد',
-            serviceCenterPhone: '19960',
-            serviceCenterAddress: 'القاهرة الجديدة — التجمع الخامس',
-            serviceCenterWebsite: 'https://www.lg.com/eg_ar',
-            imageData: '',
-            invoiceImageData: '',
-            imagePath: '',
-            invoiceImagePath: '',
-            maintenanceLogs: [
-              { id: 'demo-m1', date: addMonthsISO(todayISO(), -2), description: 'تركيب وفحص أولي للتشغيل', cost: 0 }
-            ],
-            notes: 'مثال تجريبي — يمكنك تعديله أو حذفه وإضافة ضماناتك الحقيقية.',
-            createdAt: nowIso,
-            updatedAt: nowIso
-          },
-          {
-            id: 'demo-v2',
-            title: 'سماعات Sony WH-1000XM5',
-            merchantName: 'أمازون مصر',
-            category: 'electronics',
-            itemType: 'receipt',
-            purchaseDate: addMonthsISO(todayISO(), -11),
-            price: 16500,
-            currency: 'EGP',
-            warrantyMonths: 12,
-            warrantyEndDate: twoWeeksLater,
-            serviceCenterName: 'مركز صيانة سوني المعتمد',
-            serviceCenterPhone: '16999',
-            serviceCenterAddress: 'مدينة نصر — القاهرة',
-            serviceCenterWebsite: '',
-            imageData: '',
-            invoiceImageData: '',
-            imagePath: '',
-            invoiceImagePath: '',
-            maintenanceLogs: [],
-            notes: 'مثال لقرب انتهاء الضمان.',
-            createdAt: nowIso,
-            updatedAt: nowIso
-          }
-        ],
-        installments: [
-          {
-            id: 'demo-i1',
-            vaultItemId: 'demo-v1',
-            title: 'قسط غسالة LG (بي تك)',
-            providerName: 'valU / فاليو',
-            installmentAmount: 2250,
-            currency: 'EGP',
-            totalCount: 12,
-            paidCount: 6,
-            nextDueDate: fiveDaysLater,
-            frequency: 'monthly',
-            status: 'active',
-            notes: 'مثال تجريبي — يسدد أونلاين من تطبيق فاليو.',
-            createdAt: nowIso,
-            updatedAt: nowIso
-          }
-        ]
+        vaultItems: [],
+        installments: []
       };
     }
 
@@ -1366,7 +1332,7 @@
                       <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHTML(inst.title)}</div>
                       <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">${escapeHTML(formatMoney(inst.installmentAmount, inst.currency || 'EGP'))} • ${escapeHTML(formatDate(inst.nextDueDate))}</div>
                     </div>
-                    <button type="button" onclick="markInstallmentPaid('${escapeHTML(inst.id)}')" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold shrink-0">${t('inst_pay_btn')}</button>
+                    <button type="button" onclick="confirmMarkInstallmentPaid('${escapeHTML(inst.id)}')" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold shrink-0">${t('inst_pay_btn')}</button>
                   </div>
                 `).join('')}
               </div>
@@ -1477,13 +1443,25 @@
           <!-- Filtered Results -->
           <div id="vault-results-list" class="space-y-2.5">
             ${filtered.length === 0 ? `
-              <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center space-y-2">
-                <i data-lucide="folder-search" class="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600"></i>
-                <div class="text-sm font-extrabold text-slate-700 dark:text-slate-200">${state.lang === 'en' ? 'No matching documents' : 'لا توجد مستندات مطابقة'}</div>
-                ${(vaultFilterStatus !== 'all' || vaultFilterCategory !== 'all' || vaultSearchQuery) ? `
-                  <button type="button" onclick="resetVaultFilters()" class="text-xs font-extrabold text-teal-600 dark:text-teal-400 hover:underline">${state.lang === 'en' ? 'Reset filters' : 'إعادة ضبط الفلاتر'}</button>
-                ` : ''}
-              </div>
+              ${state.vaultItems.length === 0 ? `
+                <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center space-y-2.5">
+                  <i data-lucide="shield" class="w-9 h-9 mx-auto text-slate-300 dark:text-slate-600"></i>
+                  <div class="text-sm font-extrabold text-slate-700 dark:text-slate-200">${t('home_empty_title')}</div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${t('home_empty_desc')}</p>
+                  <button type="button" onclick="openVaultModal('ai')" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>${t('add_warranty_btn')}</span>
+                  </button>
+                </div>
+              ` : `
+                <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center space-y-2">
+                  <i data-lucide="folder-search" class="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600"></i>
+                  <div class="text-sm font-extrabold text-slate-700 dark:text-slate-200">${state.lang === 'en' ? 'No matching documents' : 'لا توجد مستندات مطابقة'}</div>
+                  ${(vaultFilterStatus !== 'all' || vaultFilterCategory !== 'all' || vaultSearchQuery) ? `
+                    <button type="button" onclick="resetVaultFilters()" class="text-xs font-extrabold text-teal-600 dark:text-teal-400 hover:underline">${state.lang === 'en' ? 'Reset filters' : 'إعادة ضبط الفلاتر'}</button>
+                  ` : ''}
+                </div>
+              `}
             ` : filtered.map(renderVaultCardHTML).join('')}
           </div>
         </div>
@@ -1633,7 +1611,7 @@
 
                     <div class="flex items-center gap-2 pt-1">
                       ${!meta.completed ? `
-                        <button type="button" onclick="markInstallmentPaid('${escapeHTML(inst.id)}')" class="flex-1 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+                        <button type="button" onclick="confirmMarkInstallmentPaid('${escapeHTML(inst.id)}')" class="flex-1 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
                           <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
                           <span>${t('inst_pay_btn')}</span>
                         </button>
@@ -1819,6 +1797,10 @@
                 <div class="flex items-center justify-between">
                   <span class="font-bold text-slate-300">Demo PRO Plan (${state.isPro ? 'ON' : 'OFF'})</span>
                   <button type="button" onclick="toggleProPlan()" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold">Toggle PRO</button>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-300">Sample Data (for demos/videos)</span>
+                  <button type="button" onclick="loadDemoSampleData()" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-extrabold">Load Demo</button>
                 </div>
                 <div class="text-slate-400">AI Scans Used: ${state.aiScansUsed} / ${FREE_AI_LIMIT} (Remaining: ${remainingAI})</div>
                 <div class="text-slate-400">Proxy Active: ${activeProxy ? 'YES' : 'NO'} • Personal Key: ${hasPersonalKey ? 'YES' : 'NO'}</div>
@@ -2443,6 +2425,8 @@
         };
         if (prevInst) state.installments = state.installments.map((x) => x.id === instId ? instRecord : x);
         else state.installments.unshift(instRecord);
+        bumpInstEditSeq(instId);
+        deletedInstIds.delete(instId);
       }
 
       saveState();
@@ -2796,6 +2780,8 @@
 
       if (prev) state.installments = state.installments.map((x) => x.id === id ? record : x);
       else state.installments.unshift(record);
+      bumpInstEditSeq(id);
+      deletedInstIds.delete(id);
       saveState();
       closeModal();
       renderApp();
@@ -2803,27 +2789,114 @@
       if (cloudUser) syncWithCloud({ silent: true });
     }
 
+    function confirmMarkInstallmentPaid(instId) {
+      const inst = state.installments.find((x) => x.id === instId);
+      if (!inst) return;
+      const meta = getInstallmentMeta(inst);
+      if (meta.completed) {
+        showToast(t('inst_paid_done'), 'slate');
+        return;
+      }
+      const nextPaid = Math.min(meta.total, meta.paid + 1);
+      const willComplete = nextPaid >= meta.total;
+      const nextDuePreview = willComplete
+        ? t('inst_paid_done')
+        : formatDate(addFrequencyISO(inst.nextDueDate || todayISO(), inst.frequency || 'monthly', 1));
+
+      __pendingConfirmFn = () => {
+        markInstallmentPaid(instId);
+      };
+
+      const isEn = state.lang === 'en';
+      openModalShell(`
+        <div class="w-full sm:max-w-[360px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 animate-slide-up">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${isEn ? 'Confirm Payment' : 'تأكيد تسجيل دفع القسط'}</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="font-extrabold text-slate-900 dark:text-white text-sm">${escapeHTML(inst.title)}</div>
+            <div class="flex items-center justify-between text-slate-600 dark:text-slate-300">
+              <span>${isEn ? 'Payment #' : 'رقم القسط'}</span>
+              <span class="font-extrabold tabular-nums text-teal-700 dark:text-teal-300">${nextPaid} / ${meta.total}</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600 dark:text-slate-300">
+              <span>${isEn ? 'Amount' : 'المبلغ'}</span>
+              <span class="font-extrabold tabular-nums text-slate-900 dark:text-white">${escapeHTML(formatMoney(inst.installmentAmount, inst.currency || 'EGP'))}</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600 dark:text-slate-300">
+              <span>${isEn ? 'Next Due' : 'الموعد القادم'}</span>
+              <span class="font-extrabold ${willComplete ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">${escapeHTML(nextDuePreview)}</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">${t('cancel_btn')}</button>
+            <button type="button" onclick="runPendingConfirm()" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold">${isEn ? 'Confirm Paid' : 'تأكيد الدفع'}</button>
+          </div>
+        </div>
+      `);
+    }
+
     function markInstallmentPaid(instId) {
+      if (payingInstLock.has(instId)) return;
       const idx = state.installments.findIndex((x) => x.id === instId);
       if (idx === -1) return;
-      const snap = JSON.parse(JSON.stringify(state.installments[idx]));
-      lastUndoSnapshot = snap;
+
       const inst = state.installments[idx];
-      const total = Math.max(1, Number(inst.totalCount) || 1);
-      inst.paidCount = Math.min(total, (Number(inst.paidCount) || 0) + 1);
-      inst.status = inst.paidCount >= total ? 'completed' : 'active';
-      if (inst.status === 'active') inst.nextDueDate = addFrequencyISO(inst.nextDueDate || todayISO(), inst.frequency || 'monthly', 1);
-      inst.updatedAt = new Date().toISOString();
+      const total = Math.max(1, Math.floor(Number(inst.totalCount) || 1));
+      const currentPaid = Math.min(total, Math.max(0, Math.floor(Number(inst.paidCount) || 0)));
+      if (inst.status === 'completed' || currentPaid >= total) {
+        showToast(t('inst_paid_done'), 'slate');
+        return;
+      }
+
+      payingInstLock.add(instId);
+      setTimeout(() => payingInstLock.delete(instId), 450);
+
+      // Keep an isolated snapshot per toast closure so concurrent undo toasts never mix
+      const snap = JSON.parse(JSON.stringify(inst));
+      const nextPaid = Math.min(total, currentPaid + 1);
+      const isNowCompleted = nextPaid >= total;
+      const nextDueDate = isNowCompleted
+        ? (inst.nextDueDate || '')
+        : addFrequencyISO(inst.nextDueDate || todayISO(), inst.frequency || 'monthly', 1);
+
+      state.installments[idx] = {
+        ...inst,
+        totalCount: total,
+        paidCount: nextPaid,
+        status: isNowCompleted ? 'completed' : 'active',
+        nextDueDate,
+        updatedAt: new Date().toISOString()
+      };
+      bumpInstEditSeq(instId);
       saveState();
       renderApp();
-      showToast(t('inst_paid_toast'), 'emerald', () => {
-        if (!lastUndoSnapshot) return;
-        state.installments = state.installments.map((x) => x.id === lastUndoSnapshot.id ? { ...lastUndoSnapshot, updatedAt: new Date().toISOString() } : x);
-        lastUndoSnapshot = null;
+
+      const msg = isNowCompleted
+        ? (state.lang === 'en' ? `Completed "${inst.title}" (${nextPaid}/${total}) ✓` : `اكتمل "${inst.title}" (${nextPaid}/${total}) ✓`)
+        : (state.lang === 'en' ? `Paid "${inst.title}" (${nextPaid}/${total}) ✓` : `تم دفع قسط "${inst.title}" (${nextPaid}/${total}) ✓`);
+
+      let undone = false;
+      showToast(msg, 'emerald', () => {
+        if (undone) return;
+        undone = true;
+        const curIdx = state.installments.findIndex((x) => x.id === snap.id);
+        if (curIdx === -1) return;
+        state.installments[curIdx] = {
+          ...snap,
+          updatedAt: new Date().toISOString()
+        };
+        bumpInstEditSeq(snap.id);
         saveState();
         renderApp();
+        showToast(
+          state.lang === 'en' ? `Undone: "${snap.title}"` : `تم التراجع عن دفع "${snap.title}"`,
+          'slate'
+        );
         if (cloudUser) syncWithCloud({ silent: true });
-      });
+      }, `pay:${instId}`);
+
       if (cloudUser) syncWithCloud({ silent: true });
     }
 
@@ -2844,6 +2917,8 @@
         desc: state.lang === 'en' ? 'This plan will be permanently removed.' : 'سيتم حذف خطة التقسيط نهائياً.',
         confirmText: t('delete_btn'),
         onConfirm: async () => {
+          deletedInstIds.add(instId);
+          bumpInstEditSeq(instId);
           state.installments = state.installments.filter((x) => x.id !== instId);
           saveState();
           renderApp();
@@ -3016,6 +3091,8 @@
       cloudSyncState = 'idle';
       cloudLastError = '';
       cloudSignedUrlCache = {};
+      deletedInstIds.clear();
+      instEditSeq.clear();
       closeModal();
       renderApp();
       showToast(state.lang === 'en' ? 'Signed out' : 'تم تسجيل الخروج', 'slate');
@@ -3042,36 +3119,69 @@
     }
 
     async function uploadDataUrlIfNeeded(dataUrl, userId, itemId, slot, existingPath) {
-      if (!dataUrl || !dataUrl.startsWith('data:image/')) return existingPath || null;
+      if (existingPath) return existingPath;
+      if (!dataUrl || !dataUrl.startsWith('data:image/')) return null;
       const blob = dataUrlToBlob(dataUrl);
-      if (!blob) return existingPath || null;
+      if (!blob) return null;
       const path = `${userId}/${itemId}_${slot}.jpg`;
       const { error } = await supabaseClient.storage
         .from(SUPABASE_STORAGE_BUCKET)
         .upload(path, blob, { contentType: 'image/jpeg', upsert: true });
-      if (error) return existingPath || null;
+      if (error) return null;
       return path;
     }
 
     async function syncWithCloud(opts = {}) {
       if (!supabaseClient || !cloudUser) return;
+      if (cloudSyncInFlight) {
+        cloudSyncPending = true;
+        if (!cloudSyncPendingOpts) {
+          cloudSyncPendingOpts = { ...opts };
+        } else {
+          cloudSyncPendingOpts = {
+            silent: Boolean(cloudSyncPendingOpts.silent) && Boolean(opts.silent),
+            uploadOnly: Boolean(cloudSyncPendingOpts.uploadOnly) && Boolean(opts.uploadOnly)
+          };
+        }
+        return;
+      }
+      cloudSyncInFlight = true;
       cloudSyncState = 'syncing';
       cloudLastError = '';
       applyChrome();
 
+      const instSeqSnapshot = new Map(instEditSeq);
       try {
-        // 1. Remap fixed demo IDs per user to prevent cross-account PK conflicts
+        // 1. Remap demo-* IDs to user-scoped IDs so multiple accounts never collide
         const { safeItems, safeInsts } = remapDemoIdsForCloud(state.vaultItems, state.installments, cloudUser.id);
-        state.vaultItems = safeItems;
-        state.installments = safeInsts;
+        const idsChanged =
+          safeItems.some((it, idx) => it.id !== state.vaultItems[idx].id) ||
+          safeInsts.some((ins, idx) => ins.id !== state.installments[idx].id || ins.vaultItemId !== state.installments[idx].vaultItemId);
+        if (idsChanged) {
+          state.vaultItems = safeItems;
+          state.installments = safeInsts;
+          saveState();
+        }
 
-        // 2. Upload local photos and prepare upsert rows (vault_items FIRST for FK integrity)
+        // 2. Upload any new local images (skipping items that already have a cloud path) & upsert rows
         const vaultRows = [];
         for (const it of state.vaultItems) {
-          const imagePath = await uploadDataUrlIfNeeded(it.imageData, cloudUser.id, it.id, 'warranty', it.imagePath);
-          const invoiceImagePath = await uploadDataUrlIfNeeded(it.invoiceImageData, cloudUser.id, it.id, 'invoice', it.invoiceImagePath);
-          it.imagePath = imagePath || '';
-          it.invoiceImagePath = invoiceImagePath || '';
+          let imagePath = it.imagePath || '';
+          let invoiceImagePath = it.invoiceImagePath || '';
+          if (!imagePath && it.imageData) {
+            const uploaded = await uploadDataUrlIfNeeded(it.imageData, cloudUser.id, it.id, 'warranty', '');
+            if (uploaded) {
+              imagePath = uploaded;
+              it.imagePath = uploaded;
+            }
+          }
+          if (!invoiceImagePath && it.invoiceImageData) {
+            const uploadedInv = await uploadDataUrlIfNeeded(it.invoiceImageData, cloudUser.id, it.id, 'invoice', '');
+            if (uploadedInv) {
+              invoiceImagePath = uploadedInv;
+              it.invoiceImagePath = uploadedInv;
+            }
+          }
           vaultRows.push({
             id: it.id,
             user_id: cloudUser.id,
@@ -3135,7 +3245,7 @@
           const localVaultMap = new Map(state.vaultItems.map((x) => [x.id, x]));
           for (const row of (vRes.data || [])) {
             const local = localVaultMap.get(row.id);
-            const remoteIsNewer = !local || String(row.updated_at || '') >= String(local.updatedAt || '');
+            const remoteIsNewer = !local || parseTimestampMs(row.updated_at) >= parseTimestampMs(local.updatedAt);
             if (remoteIsNewer) {
               localVaultMap.set(row.id, {
                 id: row.id,
@@ -3167,8 +3277,10 @@
 
           const localInstMap = new Map(state.installments.map((x) => [x.id, x]));
           for (const row of (iRes.data || [])) {
+            if (deletedInstIds.has(row.id)) continue;
+            if ((instEditSeq.get(row.id) || 0) !== (instSeqSnapshot.get(row.id) || 0)) continue;
             const local = localInstMap.get(row.id);
-            if (!local || String(row.updated_at || '') >= String(local.updatedAt || '')) {
+            if (!local || parseTimestampMs(row.updated_at) >= parseTimestampMs(local.updatedAt)) {
               localInstMap.set(row.id, {
                 id: row.id,
                 vaultItemId: row.vault_item_id || '',
@@ -3219,6 +3331,14 @@
         applyChrome();
         if (!opts.silent) {
           showToast(devModeEnabled ? cloudLastError : t('cloud_sync_error'), 'red');
+        }
+      } finally {
+        cloudSyncInFlight = false;
+        if (cloudSyncPending) {
+          const nextOpts = cloudSyncPendingOpts || { silent: true };
+          cloudSyncPending = false;
+          cloudSyncPendingOpts = null;
+          setTimeout(() => { syncWithCloud(nextOpts); }, 0);
         }
       }
     }
@@ -3374,6 +3494,8 @@
           }
           state.vaultItems = parsed.vaultItems;
           state.installments = parsed.installments;
+          deletedInstIds.clear();
+          state.installments.forEach((ins) => bumpInstEditSeq(ins && ins.id));
           saveState();
           renderApp();
           showToast(t('backup_import_done'), 'emerald');
@@ -3388,10 +3510,12 @@
     function confirmResetLocalData() {
       openConfirmModal({
         title: state.lang === 'en' ? 'Clear Local Data?' : 'مسح البيانات المحلية؟',
-        desc: state.lang === 'en' ? 'This resets all local data on this device to the starter demo items.' : 'سيتم مسح البيانات المحلية على هذا الجهاز وإعادة التطبيق للحالة الافتراضية.',
+        desc: state.lang === 'en' ? 'This clears all locally saved warranties and installments on this device.' : 'سيتم مسح جميع الضمانات والأقساط المحفوظة محلياً على هذا الجهاز وإعادة التطبيق فارغاً.',
         confirmText: state.lang === 'en' ? 'Reset' : 'إعادة ضبط',
         onConfirm: () => {
           localStorage.removeItem(STORAGE_KEY);
+          deletedInstIds.clear();
+          instEditSeq.clear();
           state = getDefaultState();
           saveState();
           renderApp();
@@ -3455,6 +3579,96 @@
       initSupabaseClient();
       renderApp();
       showToast('Overrides cleared', 'slate');
+    }
+
+    function loadDemoSampleData() {
+      const nowIso = new Date().toISOString();
+      const sixMonthsAgo = addMonthsISO(todayISO(), -6);
+      const twoWeeksLater = toISO(new Date(Date.now() + 14 * 86400000));
+      const fiveDaysLater = toISO(new Date(Date.now() + 5 * 86400000));
+
+      const hasV1 = state.vaultItems.some((x) => String(x.id || '') === 'demo-v1' || String(x.id || '').endsWith('-demo-v1'));
+      if (!hasV1) {
+        state.vaultItems.unshift({
+          id: 'demo-v1',
+          title: 'غسالة LG أوتوماتيك 8 كيلو',
+          merchantName: 'بي تك (B.TECH)',
+          category: 'appliances',
+          itemType: 'warranty',
+          purchaseDate: sixMonthsAgo,
+          price: 27000,
+          currency: 'EGP',
+          warrantyMonths: 24,
+          warrantyEndDate: addMonthsISO(sixMonthsAgo, 24),
+          serviceCenterName: 'توكيل LG مصر المعتمد',
+          serviceCenterPhone: '19960',
+          serviceCenterAddress: 'القاهرة الجديدة — التجمع الخامس',
+          serviceCenterWebsite: 'https://www.lg.com/eg_ar',
+          imageData: '',
+          invoiceImageData: '',
+          imagePath: '',
+          invoiceImagePath: '',
+          maintenanceLogs: [
+            { id: 'demo-m1', date: addMonthsISO(todayISO(), -2), description: 'تركيب وفحص أولي للتشغيل', cost: 0 }
+          ],
+          notes: 'مثال تجريبي — يمكنك تعديله أو حذفه وإضافة ضماناتك الحقيقية.',
+          createdAt: nowIso,
+          updatedAt: nowIso
+        });
+      }
+
+      const hasV2 = state.vaultItems.some((x) => String(x.id || '') === 'demo-v2' || String(x.id || '').endsWith('-demo-v2'));
+      if (!hasV2) {
+        state.vaultItems.unshift({
+          id: 'demo-v2',
+          title: 'سماعات Sony WH-1000XM5',
+          merchantName: 'أمازون مصر',
+          category: 'electronics',
+          itemType: 'receipt',
+          purchaseDate: addMonthsISO(todayISO(), -11),
+          price: 16500,
+          currency: 'EGP',
+          warrantyMonths: 12,
+          warrantyEndDate: twoWeeksLater,
+          serviceCenterName: 'مركز صيانة سوني المعتمد',
+          serviceCenterPhone: '16999',
+          serviceCenterAddress: 'مدينة نصر — القاهرة',
+          serviceCenterWebsite: '',
+          imageData: '',
+          invoiceImageData: '',
+          imagePath: '',
+          invoiceImagePath: '',
+          maintenanceLogs: [],
+          notes: 'مثال لقرب انتهاء الضمان.',
+          createdAt: nowIso,
+          updatedAt: nowIso
+        });
+      }
+
+      const hasI1 = state.installments.some((x) => String(x.id || '') === 'demo-i1' || String(x.id || '').endsWith('-demo-i1'));
+      if (!hasI1) {
+        const linkedV1 = state.vaultItems.find((x) => String(x.id || '') === 'demo-v1' || String(x.id || '').endsWith('-demo-v1'));
+        state.installments.unshift({
+          id: 'demo-i1',
+          vaultItemId: linkedV1 ? linkedV1.id : '',
+          title: 'قسط غسالة LG (بي تك)',
+          providerName: 'valU / فاليو',
+          installmentAmount: 2250,
+          currency: 'EGP',
+          totalCount: 12,
+          paidCount: 6,
+          nextDueDate: fiveDaysLater,
+          frequency: 'monthly',
+          status: 'active',
+          notes: 'مثال تجريبي — يسدد أونلاين من تطبيق فاليو.',
+          createdAt: nowIso,
+          updatedAt: nowIso
+        });
+      }
+
+      saveState();
+      renderApp();
+      showToast(state.lang === 'en' ? 'Sample demo data loaded ✓' : 'تم تحميل بيانات التجربة ✓', 'amber');
     }
 
     // =========================================================================
